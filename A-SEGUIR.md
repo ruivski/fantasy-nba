@@ -1,9 +1,7 @@
 # A seguir
 
-**Onde ficámos:** fase 0, passo 1 feito. O projeto instala, os testes passam e a configuração é validada. Ainda não houve nenhum pedido à liga.
+**Onde ficámos:** fase 0, passo 2 feito. `uv run fantasy regras` liga à ESPN, e as regras lidas são iguais às da página da liga.
 
-**Próximo passo (Rui, 10 minutos):** copiar `.env.example` para `.env`, preencher e correr `uv run fantasy`.
+**Próximo passo (passo 3):** ver no terminal a minha equipa, os jogadores livres e o confronto da semana. O maior risco é obter a posição de cada jogador em cada dia.
 
-**Depois (passo 2):** ligar à ESPN e comparar as regras da liga com as que estão no `PROJETO-FANTASY.md`.
-
-**Por fazer:** abrir o pull request do passo 1. Só aí se testa o GitHub Actions.
+**Por confirmar mais à frente:** o que acontece aos pontos quando uma equipa passa os 34 jogos.
