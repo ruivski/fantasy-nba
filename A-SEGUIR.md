@@ -6,4 +6,4 @@
 
 **Depois (passo 2):** ligar à ESPN e comparar as regras da liga com as que estão no `PROJETO-FANTASY.md`.
 
-**Por decidir:** criar o repositório privado no GitHub. Só aí se testa o GitHub Actions.
+**Por fazer:** abrir o pull request do passo 1. Só aí se testa o GitHub Actions.

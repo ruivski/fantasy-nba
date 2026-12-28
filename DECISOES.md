@@ -21,3 +21,7 @@
 ## 2026-12-28: `uv` e Python 3.14
 - **Alternativa:** `pip` com `requirements.txt`.
 - **Motivo:** o `uv.lock` fixa todas as versões, incluindo as dependências das dependências, e o GitHub Actions instala exatamente o mesmo.
+
+## 2026-12-28: commits com o email privado do GitHub
+- **Alternativa:** usar o email do ISEP.
+- **Motivo:** o email de cada commit fica visível quando o repositório for público. Foi trocado antes do primeiro push.
