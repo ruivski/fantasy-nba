@@ -15,8 +15,21 @@ TEMPO_LIMITE = (5, 20)  # segundos: para ligar, para receber dados
 def ler_liga(config: Configuracao, vistas: Sequence[str]) -> dict[str, object]:
     """Pede à ESPN as partes da liga indicadas em `vistas`."""
     dados = _pedir(config, {"view": list(vistas)}, {})
-    if dados.get("id") != config.id_liga or dados.get("seasonId") != config.epoca:
-        raise ErroResposta("a ESPN devolveu outra liga ou outra época")
+    _confirmar_liga(config, dados)
+    return dados
+
+
+def ler_planteis_do_dia(config: Configuracao, confronto: int, dia: int) -> dict[str, object]:
+    """Pede o plantel de todas as equipas num dia passado, com o lugar que cada um ocupava."""
+    filtro = {"schedule": {"filterMatchupPeriodIds": {"value": [confronto]}}}
+    dados = _pedir(
+        config,
+        {"view": ["mMatchupScore", "mScoreboard"], "scoringPeriodId": dia},
+        {"x-fantasy-filter": json.dumps(filtro)},
+    )
+    _confirmar_liga(config, dados)
+    if dados.get("scoringPeriodId") != dia:
+        raise ErroResposta(f"pedimos o dia {dia} e a ESPN devolveu outro")
     return dados
 
 
@@ -34,6 +47,11 @@ def ler_livres(config: Configuracao, dia: int, quantos: int) -> dict[str, object
         {"view": "kona_player_info", "scoringPeriodId": dia},
         {"x-fantasy-filter": json.dumps(filtro)},
     )
+
+
+def _confirmar_liga(config: Configuracao, dados: dict[str, object]) -> None:
+    if dados.get("id") != config.id_liga or dados.get("seasonId") != config.epoca:
+        raise ErroResposta("a ESPN devolveu outra liga ou outra época")
 
 
 def _pedir(

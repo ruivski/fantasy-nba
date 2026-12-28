@@ -5,7 +5,7 @@ import requests
 
 from fantasy_nba.configuracao import Configuracao
 from fantasy_nba.erros import ErroAcesso, ErroESPN, ErroLigacao, ErroResposta
-from fantasy_nba.espn import ler_liga, ler_livres
+from fantasy_nba.espn import ler_liga, ler_livres, ler_planteis_do_dia
 
 CONFIG = Configuracao(id_liga=987654, epoca=2027, espn_s2="s2-falso", swid="{swid-falso}")
 
@@ -81,3 +81,12 @@ def test_livres_pede_so_jogadores_sem_equipa(monkeypatch: pytest.MonkeyPatch) ->
     assert filtro["filterStatus"] == {"value": ["FREEAGENT", "WAIVERS"]}
     assert filtro["limit"] == 100
     assert pedido["params"] == {"view": "kona_player_info", "scoringPeriodId": 69}
+
+
+def test_dia_diferente_do_pedido_da_erro(monkeypatch: pytest.MonkeyPatch) -> None:
+    corpo = {"id": 987654, "seasonId": 2027, "scoringPeriodId": 8}
+    _responder(monkeypatch, 200, json.dumps(corpo))
+
+    assert ler_planteis_do_dia(CONFIG, confronto=2, dia=8) == corpo
+    with pytest.raises(ErroResposta, match="pedimos o dia 7"):
+        ler_planteis_do_dia(CONFIG, confronto=2, dia=7)

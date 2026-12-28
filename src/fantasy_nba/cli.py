@@ -3,6 +3,7 @@
 import argparse
 import io
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
 
@@ -14,21 +15,30 @@ from fantasy_nba.ecra import (
     descrever_equipa,
     descrever_leitura,
     descrever_livres,
+    descrever_prova,
     descrever_regras,
 )
 from fantasy_nba.erros import ErroESPN
-from fantasy_nba.espn import ler_liga, ler_livres
+from fantasy_nba.espn import ler_liga, ler_livres, ler_planteis_do_dia
 from fantasy_nba.liga import (
     encontrar_minha_equipa,
     interpretar_confronto,
     interpretar_dia,
     interpretar_equipas,
     interpretar_livres,
+    interpretar_nomes,
+)
+from fantasy_nba.prova import (
+    dias_por_confronto,
+    interpretar_confrontos_fechados,
+    interpretar_planteis_do_dia,
+    provar,
 )
 from fantasy_nba.regras import REGRAS_ESPERADAS, comparar_regras, interpretar_regras
 
 LIVRES_A_PEDIR = 100
 LIVRES_A_MOSTRAR = 15
+PEDIDOS_EM_PARALELO = 4
 
 
 def main(argumentos: list[str] | None = None) -> int:
@@ -37,9 +47,10 @@ def main(argumentos: list[str] | None = None) -> int:
         "comando",
         nargs="?",
         default="config",
-        choices=["config", "regras", "semana"],
+        choices=["config", "regras", "semana", "prova"],
         help="config: valida o .env; regras: compara as regras da liga com as esperadas; "
-        "semana: mostra o confronto, a minha equipa e os jogadores livres",
+        "semana: mostra o confronto, a minha equipa e os jogadores livres; "
+        "prova: compara os nossos pontos com os da ESPN nos confrontos fechados",
     )
     # Um emoji no nome de uma equipa não pode parar o programa.
     if isinstance(sys.stdout, io.TextIOWrapper):
@@ -51,6 +62,8 @@ def main(argumentos: list[str] | None = None) -> int:
             return _mostrar_regras(config)
         if comando == "semana":
             return _mostrar_semana(config)
+        if comando == "prova":
+            return _mostrar_prova(config)
     except ErroConfiguracao as erro:
         print(f"Erro no .env: {erro}", file=sys.stderr)
         return 1
@@ -97,3 +110,24 @@ def _mostrar_semana(config: Configuracao) -> int:
     ]
     print("\n\n".join(partes))
     return 0
+
+
+def _mostrar_prova(config: Configuracao) -> int:
+    liga = ler_liga(config, ["mTeam", "mMatchupScore", "mSettings"])
+    nomes = interpretar_nomes(liga)
+    # As regras vêm da ESPN: se mudarem, a prova usa as novas.
+    pontos_por = interpretar_regras(liga).pontos
+    confrontos = interpretar_confrontos_fechados(liga)
+    dias = dias_por_confronto(confrontos)
+    print(f"A ler {sum(map(len, dias.values()))} dias da ESPN...", flush=True)
+    pedidos = [(numero, dia) for numero, seus_dias in dias.items() for dia in seus_dias]
+    # Poucos de cada vez, para não sobrecarregar a ESPN. Um erro em qualquer dia para tudo.
+    with ThreadPoolExecutor(PEDIDOS_EM_PARALELO) as grupo:
+        respostas = list(grupo.map(lambda pedido: ler_planteis_do_dia(config, *pedido), pedidos))
+    planteis = {
+        dia: interpretar_planteis_do_dia(resposta, dia)
+        for (_, dia), resposta in zip(pedidos, respostas, strict=True)
+    }
+    relatorio = provar(confrontos, planteis, pontos_por)
+    print(descrever_prova(relatorio, len(dias), nomes))
+    return 0 if relatorio.passou else 1

@@ -1,10 +1,11 @@
 """Transforma os dados em texto para o terminal. Sem rede nem datas escondidas."""
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import datetime
 from decimal import Decimal
 
 from fantasy_nba.liga import Confronto, Equipa, Jogador, JogadorDoPlantel, JogadorLivre
+from fantasy_nba.prova import Relatorio
 from fantasy_nba.regras import LUGARES, Regras
 
 ESTADOS = {
@@ -59,6 +60,25 @@ def descrever_livres(livres: Sequence[JogadorLivre], quantos: int) -> str:
         _linha("", livre.jogador, "em espera" if livre.em_espera else "")
         for livre in ordenados[:quantos]
     ]
+    return "\n".join(linhas)
+
+
+def descrever_prova(relatorio: Relatorio, confrontos: int, nomes: Mapping[int, str]) -> str:
+    linhas = [f"PROVA: {confrontos} confrontos fechados", "Comparações com a ESPN:"]
+    linhas += [f"  {tipo:<20}{total:>6}" for tipo, total in relatorio.comparados.items()]
+    if relatorio.ajustes:
+        linhas.append("Correções manuais do gestor da liga:")
+        linhas += [
+            f"  confronto {numero}, {nomes[equipa]}: {ajuste}"
+            for numero, equipa, ajuste in relatorio.ajustes
+        ]
+    if relatorio.diferencas:
+        linhas.append(f"FALHOU: {len(relatorio.diferencas)} diferenças")
+        linhas += [f"- {diferenca}" for diferenca in relatorio.diferencas]
+    elif relatorio.passou:
+        linhas.append("PASSOU: nenhuma diferença.")
+    else:
+        linhas.append("SEM PROVA: não havia nada para comparar.")
     return "\n".join(linhas)
 
 
