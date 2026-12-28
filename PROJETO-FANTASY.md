@@ -54,6 +54,10 @@ Se isto falhar, para-se aqui e repensa-se o projeto.
 
 ### 1. Versão que já uso
 
+- [ ] **Primeira funcionalidade: aviso do limite de jogos, para as 6 equipas.** Hoje o gestor da liga conta os jogos à mão e avisa o grupo.
+  - Jogos já usados + titulares com jogo hoje, comparados com o limite da semana (34, 29 ou 24). Só há mensagem se alguém for passar.
+  - O programa manda o texto pronto a colar no WhatsApp do grupo. Sem envio automático para o WhatsApp.
+  - Dizer a que horas foi lido: o cinco pode mudar até à hora de cada jogo.
 - [ ] Calcular os pontos esperados até ao fim da semana, para a minha equipa e para os livres.
 - [ ] Uma mensagem por dia com, no máximo, 3 coisas: lesionado a jogar, titular sem jogo, melhor troca.
 - [ ] Correr sozinho todos os dias, sem o meu computador ligado.

@@ -54,3 +54,8 @@
 - **Motivo:** o gestor da liga retira pontos à mão a quem passa o limite. O total final é a soma dos dias mais o `adjustment`, e a prova tem de verificar as duas partes.
 - **O que vimos em 9 confrontos fechados:** 8 casos acima do limite e 2 correções, de -48 e -86. Batem certo com as maiores pontuações do dia em que se atingiu o limite, arredondadas à unidade. Foram os 2 únicos casos em que a correção mudava o vencedor.
 - **Consequência para as sugestões:** passar o limite não dá vantagem. Um jogo a mais pode custar a melhor pontuação desse dia.
+
+## 2026-12-28: falhados e duplos-duplos calculados por nós
+- **Alternativa:** usar os valores que a ESPN já traz prontos.
+- **Motivo:** a prova fica mais forte, porque só partimos das contagens do jogo. E a fase 2 vai precisar disto, porque uma previsão não traz duplos-duplos feitos.
+- **Resultado:** nos 1903 jogos disputados pelos plantéis nos 9 confrontos fechados, os pontos são iguais aos da ESPN. Não houve nenhum quádruplo-duplo, por isso essa regra só está testada com dados inventados.

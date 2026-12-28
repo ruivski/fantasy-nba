@@ -1,9 +1,7 @@
 # A seguir
 
-**Onde ficámos:** fase 0, passo 3 feito. `uv run fantasy semana` mostra o confronto, a minha equipa e os melhores livres.
+**Onde ficámos:** fase 0, passo 4 feito. O cálculo dos pontos de um jogo bate certo com a ESPN nos 1903 jogos comparados.
 
-**Próximo passo (passo 4):** função que calcula os pontos de um jogador a partir das estatísticas e das regras, com testes.
+**Próximo passo (passo 5):** comando que compara, em cada confronto fechado, os pontos por jogador, por dia e por equipa com os da ESPN.
 
-**Já sabemos para o passo 5:** a ESPN devolve o cinco de dias passados. Em 5 dias e 6 equipas, os pontos que a ESPN dá aos titulares somaram o total do dia. Falta repetir com os pontos calculados por nós.
-
-**Também para o passo 5:** total final = soma dos dias + correção manual (`adjustment`). Nos confrontos 2 e 3 há correções.
+**Atenção no passo 5:** total final = soma dos dias + correção manual (`adjustment`). Nos confrontos 2 e 3 há correções.
