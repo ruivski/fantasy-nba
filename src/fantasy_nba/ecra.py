@@ -1,0 +1,79 @@
+"""Transforma os dados em texto para o terminal. Sem rede nem datas escondidas."""
+
+from collections.abc import Sequence
+from datetime import datetime
+from decimal import Decimal
+
+from fantasy_nba.liga import Confronto, Equipa, Jogador, JogadorDoPlantel, JogadorLivre
+from fantasy_nba.regras import LUGARES, Regras
+
+ESTADOS = {
+    "ACTIVE": "",
+    "OUT": "fora",
+    "DAY_TO_DAY": "em dúvida",
+    "QUESTIONABLE": "em dúvida",
+    "DOUBTFUL": "pouco provável",
+    "SUSPENSION": "suspenso",
+}
+
+
+def descrever_regras(regras: Regras) -> str:
+    pontos = sorted(regras.pontos.items(), key=lambda par: par[1], reverse=True)
+    linhas = [
+        f"Formato: {regras.formato}, {regras.equipas} equipas",
+        "Lugares: " + ", ".join(f"{total} {nome}" for nome, total in regras.lugares.items()),
+        f"Limites em 7 dias com jogos: {regras.jogos_por_semana} jogos, "
+        f"{regras.contratacoes_por_semana} contratações",
+        f"Máximo de postes: {regras.maximo_postes}",
+        "Pontos:",
+        *(f"  {nome:<5}{valor:>6}" for nome, valor in pontos),
+    ]
+    return "\n".join(linhas)
+
+
+def descrever_confronto(confronto: Confronto) -> str:
+    linhas = [f"CONFRONTO {confronto.numero}"]
+    for lado in (confronto.meu, confronto.adversario):
+        aviso = " (limite atingido)" if lado.limite_atingido else ""
+        linhas.append(
+            f"  {lado.equipa.nome:<24}{lado.pontos:>8.2f} pontos  {lado.jogos:>2} jogos{aviso}"
+        )
+    return "\n".join(linhas)
+
+
+def descrever_equipa(equipa: Equipa) -> str:
+    ordem = list(LUGARES.values())
+    plantel = sorted(equipa.plantel, key=lambda membro: ordem.index(membro.lugar))
+    linhas = [f"A MINHA EQUIPA: {equipa.nome}"]
+    linhas += [
+        _linha(membro.lugar, membro.jogador, "a titular!" if _fora_a_titular(membro) else "")
+        for membro in plantel
+    ]
+    return "\n".join(linhas)
+
+
+def descrever_livres(livres: Sequence[JogadorLivre], quantos: int) -> str:
+    ordenados = sorted(livres, key=lambda livre: livre.jogador.media or Decimal(0), reverse=True)
+    linhas = [f"LIVRES: os {quantos} com melhor média, entre os {len(livres)} mais usados na ESPN"]
+    linhas += [
+        _linha("", livre.jogador, "em espera" if livre.em_espera else "")
+        for livre in ordenados[:quantos]
+    ]
+    return "\n".join(linhas)
+
+
+def descrever_leitura(dia: int, momento: datetime) -> str:
+    return f"Lido a {momento:%d/%m às %H:%M}. Dia {dia} da época na ESPN."
+
+
+def _fora_a_titular(membro: JogadorDoPlantel) -> bool:
+    return membro.titular and membro.jogador.estado == "OUT"
+
+
+def _linha(lugar: str, jogador: Jogador, nota: str) -> str:
+    media = "  -  " if jogador.media is None else f"{jogador.media:5.1f}"
+    # Um estado novo aparece como a ESPN o escreve, em vez de ser escondido.
+    estado = ESTADOS.get(jogador.estado, jogador.estado)
+    notas = ", ".join(texto for texto in (estado, nota) if texto)
+    texto = f"  {lugar:<5}{jogador.nome:<26}{'/'.join(jogador.posicoes):<10}{media}  {notas}"
+    return texto.rstrip()
