@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -100,6 +101,24 @@ def test_com_poucos_jogos_nao_inventa_um_papel() -> None:
     assert papeis.papel(EU) is None
     assert papeis.pontos_se_jogar(EU, HOJE) is None
     assert papeis.pontos_se_jogar(99, HOJE) is None
+
+
+def test_adversario_que_cede_mais_sobe_a_previsao() -> None:
+    # Contra a equipa 8 faz 30 pontos, contra a 9 faz 10: a média é 20.
+    adversarios = {(7, dia): 8 if dia % 2 else 9 for dia in range(1, 41)}
+    calendario = replace(CALENDARIO, adversarios=adversarios)
+    minutos = {dia: 30 if dia % 2 else 10 for dia in range(1, 21)}
+    papeis = Papeis({EU: _historico(EU, minutos)}, calendario, HOJE)
+
+    # 10 jogos: (300 + 4000) / (200 + 4000), e desse efeito aproveitamos 75%.
+    esperado = 1 + Decimal("0.75") * (Decimal(4300) / Decimal(4200) - 1)
+    assert papeis.efeito_do_adversario(7, 21) == esperado
+    assert papeis.efeito_do_adversario(7, 22) < 1
+    # Sem jogo nesse dia, ou com um adversário sem dados, não mexe.
+    assert papeis.efeito_do_adversario(7, 99) == 1
+    previstos = papeis.pontos_se_jogar(EU, 21), papeis.pontos_se_jogar(EU, 22)
+    assert previstos[0] is not None and previstos[1] is not None
+    assert previstos[0] > previstos[1]
 
 
 @pytest.mark.parametrize(

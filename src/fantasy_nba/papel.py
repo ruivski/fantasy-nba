@@ -1,7 +1,8 @@
-"""Quanto se espera que um jogador jogue, pelos minutos recentes e pelos colegas ausentes.
+"""Quanto se espera que um jogador faça: minutos recentes, colegas ausentes e adversário.
 
 A ideia: a média da época diz o que ele faz por minuto. O que muda de semana para semana são
 os minutos, e esses sobem quando faltam colegas importantes e descem quando eles voltam.
+No fim, ajusta-se pelo adversário: há equipas que deixam os outros fazer mais pontos.
 """
 
 from collections.abc import Mapping
@@ -20,6 +21,10 @@ JOGOS_PARA_PREVER = 8
 MINUTOS_DE_COLEGA = 20
 JOGOS_DE_COLEGA = 3
 MINUTOS_MINIMOS = Decimal(5)
+# Do adversário aproveitamos 75% do efeito medido. Os pontos fictícios puxam cada equipa para
+# a média enquanto há poucos jogos: hoje são cerca de 40% da conta.
+PESO_DO_ADVERSARIO = Decimal("0.75")
+PONTOS_FICTICIOS = 4000
 
 # Palpite, por medir. Quem está em dúvida hoje, e quem está fora mas já passou a data prevista.
 PROBABILIDADE_EM_DUVIDA = Decimal("0.5")
@@ -48,6 +53,7 @@ class Papeis:
         self._hoje = hoje
         self._ausencias: dict[tuple[int, int], dict[int, Decimal]] = {}
         self._papeis: dict[int, Papel | None] = {}
+        self._cedencias: dict[int, Decimal] | None = None
         self._por_equipa: dict[int, list[Historico]] = {}
         for historico in historicos.values():
             self._por_equipa.setdefault(historico.equipa_nba, []).append(historico)
@@ -82,7 +88,37 @@ class Papeis:
             ),
             Decimal(0),
         )
-        return papel.pontos_por_minuto * minutos_esperados(papel, em_falta)
+        minutos = minutos_esperados(papel, em_falta)
+        return papel.pontos_por_minuto * minutos * self.efeito_do_adversario(equipa, dia)
+
+    def efeito_do_adversario(self, equipa: int, dia: int) -> Decimal:
+        """1 é um adversário normal; 1,03 quer dizer mais 3% de pontos do que é costume."""
+        adversario = self._calendario.adversarios.get((equipa, dia))
+        if adversario is None:
+            return Decimal(1)
+        if self._cedencias is None:
+            self._cedencias = self._medir_cedencias()
+        cede = self._cedencias.get(adversario, Decimal(1))
+        return 1 + PESO_DO_ADVERSARIO * (cede - 1)
+
+    def _medir_cedencias(self) -> dict[int, Decimal]:
+        """Pontos feitos contra cada equipa, a dividir pelo que esses jogadores fazem em média."""
+        feitos: dict[int, Decimal] = {}
+        medias: dict[int, Decimal] = {}
+        for historico in self._historicos.values():
+            jogos = [jogo for jogo in historico.jogos if jogo.dia < self._hoje]
+            if len(jogos) < JOGOS_PARA_PREVER:
+                continue
+            media = _media([jogo.pontos for jogo in jogos])
+            for jogo in jogos:
+                adversario = self._calendario.adversarios.get((jogo.equipa_nba, jogo.dia))
+                if adversario is not None:
+                    feitos[adversario] = feitos.get(adversario, Decimal(0)) + jogo.pontos
+                    medias[adversario] = medias.get(adversario, Decimal(0)) + media
+        return {
+            equipa: (total + PONTOS_FICTICIOS) / (medias[equipa] + PONTOS_FICTICIOS)
+            for equipa, total in feitos.items()
+        }
 
     def papel(self, jogador: int) -> Papel | None:
         if jogador not in self._papeis:
