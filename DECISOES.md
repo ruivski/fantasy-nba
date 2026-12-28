@@ -34,3 +34,17 @@
 ## 2026-12-28: `Decimal` para os pontos
 - **Alternativa:** `float`, o número decimal normal do Python.
 - **Motivo:** com `float`, 0.1 + 0.2 não dá exatamente 0.3. Ao comparar com a ESPN, uma diferença tem de ser real e não um arredondamento nosso.
+
+## 2026-12-28: a minha equipa é encontrada pelo `SWID`
+- **Alternativa:** pôr o número da equipa no `.env`.
+- **Motivo:** o `SWID` do login é também o identificador do dono da equipa. É menos uma coisa para preencher mal.
+
+## 2026-12-28: livres ordenados pela média da época
+- **Alternativa:** a ordem da ESPN, por percentagem de ligas em que o jogador tem equipa.
+- **Motivo:** interessa-nos quem pontua com as nossas regras. Pedimos os 100 mais usados e mostramos os 15 com melhor média.
+- **Custo:** um bom jogador fora desses 100 não aparece. É uma lista para ver, ainda não é uma sugestão.
+
+## 2026-12-28: o limite de jogos depende dos dias com jogos
+- **O que vimos:** nos 10 confrontos, o limite foi atingido aos 34 jogos com 7 dias, aos 29 com 6 e aos 24 com 5. É 4,857 vezes o número de dias com jogos NBA, arredondado.
+- **Consequência:** nunca assumir 34. No ecrã usamos o aviso de limite atingido que a própria ESPN envia.
+- Algumas equipas passaram o limite (até 37), por isso o dia em que se atinge parece contar todo. Confirma-se no passo 5.
