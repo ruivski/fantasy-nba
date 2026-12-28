@@ -25,3 +25,12 @@
 ## 2026-12-28: commits com o email privado do GitHub
 - **Alternativa:** usar o email do ISEP.
 - **Motivo:** o email de cada commit fica visível quando o repositório for público. Foi trocado antes do primeiro push.
+
+## 2026-12-28: o que não conhecemos dá erro
+- **Alternativa:** ignorar campos em falta e estatísticas desconhecidas, ou contá-los como 0.
+- **Motivo:** um erro vê-se, um total errado não. Também não seguimos redirecionamentos, para os cookies só irem para a ESPN.
+- **Custo:** se a liga ou a ESPN mudarem, o programa para até o corrigirmos.
+
+## 2026-12-28: `Decimal` para os pontos
+- **Alternativa:** `float`, o número decimal normal do Python.
+- **Motivo:** com `float`, 0.1 + 0.2 não dá exatamente 0.3. Ao comparar com a ESPN, uma diferença tem de ser real e não um arredondamento nosso.

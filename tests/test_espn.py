@@ -1,0 +1,71 @@
+import json
+
+import pytest
+import requests
+
+from fantasy_nba.configuracao import Configuracao
+from fantasy_nba.erros import ErroAcesso, ErroESPN, ErroLigacao, ErroResposta
+from fantasy_nba.espn import ler_liga
+
+CONFIG = Configuracao(id_liga=987654, epoca=2027, espn_s2="s2-falso", swid="{swid-falso}")
+
+
+def _responder(monkeypatch: pytest.MonkeyPatch, estado: int, corpo: str) -> dict[str, object]:
+    pedido: dict[str, object] = {}
+
+    def falso_get(url: str, **opcoes: object) -> requests.Response:
+        pedido.update(opcoes, url=url)
+        resposta = requests.Response()
+        resposta.status_code = estado
+        resposta._content = corpo.encode()
+        return resposta
+
+    monkeypatch.setattr(requests, "get", falso_get)
+    return pedido
+
+
+def test_devolve_os_dados_da_liga_pedida(monkeypatch: pytest.MonkeyPatch) -> None:
+    corpo = {"id": 987654, "seasonId": 2027, "settings": {}}
+    pedido = _responder(monkeypatch, 200, json.dumps(corpo))
+
+    assert ler_liga(CONFIG, ["mSettings"]) == corpo
+    assert pedido["params"] == {"view": ["mSettings"]}
+    assert pedido["timeout"]
+    assert pedido["allow_redirects"] is False
+
+
+@pytest.mark.parametrize(
+    ("estado", "corpo", "tipo"),
+    [
+        (401, "{}", ErroAcesso),
+        (403, "{}", ErroAcesso),
+        (404, "{}", ErroResposta),
+        (302, "", ErroResposta),
+        (500, "", ErroResposta),
+        (200, "<html>", ErroResposta),
+        (200, "[]", ErroResposta),
+        (200, '{"id": 1, "seasonId": 2027}', ErroResposta),
+    ],
+)
+def test_resposta_ma_da_erro_claro(
+    monkeypatch: pytest.MonkeyPatch, estado: int, corpo: str, tipo: type[ErroESPN]
+) -> None:
+    _responder(monkeypatch, estado, corpo)
+
+    with pytest.raises(tipo):
+        ler_liga(CONFIG, ["mSettings"])
+
+
+@pytest.mark.parametrize("falha", [requests.Timeout, requests.ConnectionError])
+def test_falha_de_rede_nao_mostra_dados_privados(
+    monkeypatch: pytest.MonkeyPatch, falha: type[requests.RequestException]
+) -> None:
+    def falso_get(*_: object, **__: object) -> None:
+        raise falha("url com 987654 e s2-falso")
+
+    monkeypatch.setattr(requests, "get", falso_get)
+
+    with pytest.raises(ErroLigacao) as erro:
+        ler_liga(CONFIG, ["mSettings"])
+    assert "987654" not in str(erro.value)
+    assert "falso" not in str(erro.value)
