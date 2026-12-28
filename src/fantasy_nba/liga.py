@@ -85,6 +85,13 @@ def encontrar_minha_equipa(resposta: object, swid: str) -> int:
     return minhas[0]
 
 
+def interpretar_nomes(resposta: object) -> dict[int, str]:
+    return {
+        ler_inteiro(equipa, "id"): ler_texto(equipa, "name")
+        for equipa in ler_lista(resposta, "teams")
+    }
+
+
 def interpretar_equipas(resposta: object, epoca: int) -> dict[int, Equipa]:
     equipas: dict[int, Equipa] = {}
     for dados in ler_lista(resposta, "teams"):

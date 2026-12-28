@@ -1,7 +1,9 @@
 # A seguir
 
-**Onde ficámos:** fase 0, passo 4 feito. O cálculo dos pontos de um jogo bate certo com a ESPN nos 1903 jogos comparados.
+**Onde ficámos:** fase 0 provada. `uv run fantasy prova` refaz os confrontos fechados e não encontra diferenças para a ESPN.
 
-**Próximo passo (passo 5):** comando que compara, em cada confronto fechado, os pontos por jogador, por dia e por equipa com os da ESPN.
+**Falta para fechar a fase 0:** as 5 perguntas de entrevista.
 
-**Atenção no passo 5:** total final = soma dos dias + correção manual (`adjustment`). Nos confrontos 2 e 3 há correções.
+**Depois (fase 1), primeiro passo de 30 minutos:** ler o calendário da NBA e contar, para cada equipa, os titulares com jogo hoje. É a base do aviso do limite de jogos.
+
+**Por testar com dados reais:** quádruplo-duplo, empate e playoffs. Ainda não aconteceram.

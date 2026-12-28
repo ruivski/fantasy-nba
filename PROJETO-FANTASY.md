@@ -47,8 +47,8 @@ Atenção: jogos a mais não contam se já não houver lugar no cinco nesse dia.
 
 ### 0. Provar que os dados chegam
 
-- [ ] Ler a minha equipa, os jogadores livres e o confronto da semana.
-- [ ] Confirmar que os pontos calculados por mim batem certo com os da ESPN.
+- [x] Ler a minha equipa, os jogadores livres e o confronto da semana.
+- [x] Confirmar que os pontos calculados por mim batem certo com os da ESPN.
 
 Se isto falhar, para-se aqui e repensa-se o projeto.
 

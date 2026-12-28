@@ -59,3 +59,10 @@
 - **Alternativa:** usar os valores que a ESPN já traz prontos.
 - **Motivo:** a prova fica mais forte, porque só partimos das contagens do jogo. E a fase 2 vai precisar disto, porque uma previsão não traz duplos-duplos feitos.
 - **Resultado:** nos 1903 jogos disputados pelos plantéis nos 9 confrontos fechados, os pontos são iguais aos da ESPN. Não houve nenhum quádruplo-duplo, por isso essa regra só está testada com dados inventados.
+
+## 2026-12-28: a prova da fase 0 é de baixo para cima
+- **Alternativa:** comparar só o total final de cada confronto.
+- **Motivo:** dois erros podem anular-se num total. Comparamos cada jogo, cada dia, cada total, o número de jogos e o vencedor. Os testes estragam os dados de propósito para confirmar que a prova apanha cada tipo de erro.
+- **Resultado em 9 confrontos fechados:** 1903 jogos, 372 dias, 54 totais, 54 contagens de jogos e 27 vencedores, sem diferenças. A fase 0 passa.
+- **O que isto não prova:** as estatísticas e os totais vêm ambos da ESPN. Prova que percebemos as regras, não que os dados de origem estão certos.
+- **Verificação noutra fonte (pequena):** no jogo de Wembanyama de 4 de novembro, a FantasyData tem os mesmos valores, exceto as faltas, que não mostra. No de Jokic desse dia, a notícia da AP confirma pontos, ressaltos e assistências. No de Wembanyama de 21 de novembro, a AP dá 18 ressaltos, como a ESPN, e a Bleacher Report dá 19.
