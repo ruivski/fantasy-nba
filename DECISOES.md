@@ -126,3 +126,13 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 ## 2026-12-28: sugestões guardadas num ficheiro local
 - **Alternativa:** base de dados. É demais para uma linha por dia.
 - **Como:** `dados/sugestoes.jsonl`, fora do repositório. Guarda também os dias sem sugestão, para a avaliação não olhar só para os casos bons.
+
+## 2026-12-28: quando um intocável deixa de o ser
+- **Má forma:** média dos últimos 30 dias mais de 15% abaixo da média da época, com pelo menos 8 jogos.
+- **Lesão longa:** dado como fora, sem jogar há 30 dias, e com o IR cheio. A ESPN não diz quando volta, por isso uma lesão grave recente tem de ser tirada à mão do `intocaveis.txt`.
+- **Se a ESPN não disser** quantos jogos fez nos 30 dias, continua protegido.
+
+## 2026-12-28: a previsão continua a ser a média da época, e não a forma recente
+- **Alternativa:** média dos últimos 15 ou 30 dias, ou metade de cada.
+- **Medido em 979 jogos** de jogadores da liga, sempre só com dados anteriores a cada jogo. Erro médio em pontos: época 9,39; 30 dias 9,52; 15 dias 9,81; metade época e metade 30 dias 9,42. As diferenças são pequenas.
+- **Exceção a estudar na fase 2:** quem está muito acima da média nos últimos 15 dias (27 casos). Aí a média da época falha por baixo, cerca de 6 pontos. Para já, o ecrã mostra os 30 dias e avisa.
