@@ -1,0 +1,144 @@
+from datetime import date
+from decimal import Decimal
+
+import pytest
+import requests
+
+from fantasy_nba.aviso import comparar_cinco, escrever_aviso
+from fantasy_nba.calendario import Calendario
+from fantasy_nba.configuracao import ErroConfiguracao
+from fantasy_nba.discord import ErroEnvio, enviar, validar_webhook
+from fantasy_nba.liga import Jogador, JogadorDoPlantel
+from fantasy_nba.melhores import JogoPossivel, escolher_melhores
+from fantasy_nba.papel import Papeis
+from fantasy_nba.trocas import Troca
+
+HOJE = 1
+SEM_PAPEIS = Papeis({}, Calendario(date(2026, 12, 28), 3, {}), HOJE)
+WEBHOOK = "https://discord.com/api/webhooks/1/falso"
+
+
+def _membro(numero: int, lugar: str) -> JogadorDoPlantel:
+    jogador = Jogador(
+        id=numero,
+        nome=f"Jogador {numero}",
+        posicoes=("PG",),
+        poste=False,
+        lugares=frozenset({"UTIL"}),
+        estado="ACTIVE",
+        equipa_nba=1,
+        media=Decimal(20),
+    )
+    return JogadorDoPlantel(jogador, lugar, largavel=True, bloqueado=False)
+
+
+def _jogo(numero: int, pontos: int, dia: int = HOJE) -> JogoPossivel:
+    return JogoPossivel(numero, f"Jogador {numero}", dia, frozenset({"UTIL"}), Decimal(pontos))
+
+
+def _troca(ganho: str) -> Troca:
+    return Troca(
+        _membro(9, "BE").jogador, _membro(1, "UTIL").jogador, HOJE, Decimal(ganho), (HOJE,)
+    )
+
+
+def _aviso(
+    ganho: str | None = None, limite: str | None = None, primeiro_dia: bool = False
+) -> str | None:
+    melhor = _troca(ganho) if ganho else None
+    return escrever_aviso(melhor, {}, SEM_PAPEIS, None, limite, primeiro_dia)
+
+
+def test_avisa_quando_ha_alguem_melhor_no_banco() -> None:
+    plantel = [_membro(1, "UTIL"), _membro(2, "BE")]
+    jogos = [_jogo(1, 20), _jogo(2, 30), _jogo(1, 50, dia=2)]
+    escolhidos = escolher_melhores(jogos, {"UTIL": 1}, 5)
+
+    cinco = comparar_cinco(plantel, jogos, escolhidos, HOJE)
+
+    assert cinco is not None
+    assert cinco.ganho == 10
+    assert [jogador.id for jogador in cinco.saem] == [1]
+    texto = escrever_aviso(None, {}, SEM_PAPEIS, cinco, None, False)
+    assert texto is not None
+    assert "UTIL: Jogador 2 ← está no banco" in texto
+    assert "Para o banco: Jogador 1" in texto
+
+
+@pytest.mark.parametrize(
+    ("lugar_do_2", "pontos_do_2"),
+    [
+        ("UTIL", 30),  # já é titular
+        ("BE", 22),  # ganho pequeno demais
+    ],
+)
+def test_nao_incomoda_por_mudancas_que_nao_valem_a_pena(lugar_do_2: str, pontos_do_2: int) -> None:
+    outro = "BE" if lugar_do_2 == "UTIL" else "UTIL"
+    plantel = [_membro(1, outro), _membro(2, lugar_do_2)]
+    jogos = [_jogo(1, 20), _jogo(2, pontos_do_2)]
+    escolhidos = escolher_melhores(jogos, {"UTIL": 1}, 5)
+
+    assert comparar_cinco(plantel, jogos, escolhidos, HOJE) is None
+
+
+def test_so_ha_mensagem_quando_ha_algo_a_fazer() -> None:
+    assert _aviso() is None
+    assert _aviso(ganho="4.9") is None
+    assert "+5.0 pontos" in (_aviso(ganho="5") or "")
+    # Uma vez por semana diz que está a funcionar.
+    assert "Está tudo a funcionar" in (_aviso(primeiro_dia=True) or "")
+    assert "Está tudo a funcionar" not in (_aviso(ganho="9", primeiro_dia=True) or "")
+
+
+def test_junta_tudo_numa_so_mensagem() -> None:
+    texto = _aviso(ganho="9", limite="⚠️ *Limite de jogos*") or ""
+
+    assert "entra Jogador 9, sai Jogador 1" in texto
+    # Em bloco de código, para copiar tal como está.
+    assert "```\n⚠️ *Limite de jogos*\n```" in texto
+
+
+class _Resposta:
+    def __init__(self, estado: int) -> None:
+        self.status_code = estado
+
+
+def test_envia_sem_chamar_ninguem_e_corta_textos_longos(monkeypatch: pytest.MonkeyPatch) -> None:
+    pedidos: list[dict[str, object]] = []
+
+    def publicar(endereco: str, **opcoes: object) -> _Resposta:
+        pedidos.append({"endereco": endereco, **opcoes})
+        return _Resposta(204)
+
+    monkeypatch.setattr(requests, "post", publicar)
+
+    enviar(WEBHOOK, "a" * 3000)
+
+    corpo = pedidos[0]["json"]
+    assert isinstance(corpo, dict)
+    assert len(corpo["content"]) == 2000
+    assert corpo["allowed_mentions"] == {"parse": []}
+    assert pedidos[0]["allow_redirects"] is False
+
+
+def test_erros_do_discord_nunca_mostram_o_endereco(monkeypatch: pytest.MonkeyPatch) -> None:
+    def falhar(*_: object, **__: object) -> None:
+        raise requests.ConnectionError(WEBHOOK)
+
+    monkeypatch.setattr(requests, "post", falhar)
+    with pytest.raises(ErroEnvio) as erro:
+        enviar(WEBHOOK, "olá")
+    assert "falso" not in str(erro.value)
+
+    monkeypatch.setattr(requests, "post", lambda *_, **__: _Resposta(404))
+    with pytest.raises(ErroEnvio, match="404"):
+        enviar(WEBHOOK, "olá")
+
+
+def test_webhook_em_falta_ou_de_outro_sitio_da_erro() -> None:
+    assert validar_webhook(f" {WEBHOOK} ") == WEBHOOK
+    with pytest.raises(ErroConfiguracao, match="em falta"):
+        validar_webhook(None)
+    with pytest.raises(ErroConfiguracao, match="começar por") as erro:
+        validar_webhook("https://exemplo.pt/segredo")
+    assert "segredo" not in str(erro.value)

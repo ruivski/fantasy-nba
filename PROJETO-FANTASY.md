@@ -95,7 +95,7 @@ Ao testar com o passado, usar só o que se sabia naquele dia. Senão os resultad
 | Dados da liga | Pedidos nossos à ESPN, com `requests` | Um dado em falta dá erro, em vez de contar como 0 |
 | Histórico de jogos | Parte pública da ESPN | As mesmas estatísticas que já lemos, sem login e sem outra biblioteca |
 | Base de dados | SQLite, depois PostgreSQL se fizer falta | Zero configuração no início |
-| Notificações | Bot de Telegram | Simples e grátis |
+| Notificações | Webhook do Discord | Já o uso, e não precisa de bot |
 | Correr todos os dias | GitHub Actions agendado | Não precisa de servidor |
 
 ## Riscos

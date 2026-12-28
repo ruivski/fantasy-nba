@@ -6,6 +6,7 @@ import pytest
 
 from fantasy_nba import cli
 from fantasy_nba.cli import main
+from fantasy_nba.erros import ErroAcesso
 
 
 def test_sem_env_devolve_erro(
@@ -156,3 +157,67 @@ def test_troca_respeita_os_intocaveis_e_guarda_a_sugestao(
     (tmp_path / "intocaveis.txt").write_text("\n".join(minha), encoding="utf-8")
     assert main(["troca"]) == 0
     assert "Fica como estás" in capsys.readouterr().out
+
+
+def _preparar_envio(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[str]:
+    """Como no GitHub: sem .env, com os segredos no ambiente. Devolve o que seria enviado."""
+    _preparar_limite(monkeypatch, tmp_path, usados=22)
+    (tmp_path / ".env").unlink()
+    segredos = {
+        "ESPN_LEAGUE_ID": "123",
+        "ESPN_SEASON": "2027",
+        "ESPN_S2": "falso",
+        "SWID": "{dono-1}",
+        "DISCORD_WEBHOOK": "https://discord.com/api/webhooks/1/falso",
+    }
+    for nome, valor in segredos.items():
+        monkeypatch.setenv(nome, valor)
+    dados = Path(__file__).parent / "dados"
+    livres = json.loads((dados / "livres.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(cli, "ler_livres", lambda *_: livres)
+    (tmp_path / "intocaveis.txt").write_text("", encoding="utf-8")
+    enviados: list[str] = []
+    monkeypatch.setattr(cli, "enviar", lambda _, texto: enviados.append(texto))
+    return enviados
+
+
+def test_aviso_so_envia_com_a_opcao(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    enviados = _preparar_envio(monkeypatch, tmp_path)
+
+    assert main(["aviso"]) == 0
+    assert enviados == []
+    texto = capsys.readouterr().out.strip()
+
+    assert main(["aviso", "--enviar"]) == 0
+    assert enviados == [texto]
+    # O registo do GitHub não mostra o que foi enviado.
+    assert capsys.readouterr().out == "Aviso enviado.\n"
+
+
+def test_falha_tambem_chega_ao_discord(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    enviados = _preparar_envio(monkeypatch, tmp_path)
+
+    def recusar(*_: object) -> None:
+        raise ErroAcesso("os cookies expiraram")
+
+    monkeypatch.setattr(cli, "ler_liga", recusar)
+    assert main(["aviso", "--enviar"]) == 1
+
+    def rebentar(*_: object) -> None:
+        raise KeyError("dados privados")
+
+    monkeypatch.setattr(cli, "ler_liga", rebentar)
+    with pytest.raises(KeyError):
+        main(["aviso", "--enviar"])
+
+    assert enviados == [
+        "⚠️ O assistente falhou hoje: os cookies expiraram",
+        "⚠️ O assistente falhou hoje: erro inesperado (KeyError)",
+    ]
+
+
+def test_enviar_so_serve_para_o_aviso() -> None:
+    with pytest.raises(SystemExit):
+        main(["semana", "--enviar"])
