@@ -24,6 +24,7 @@ class Jogador:
     id: int
     nome: str
     posicoes: tuple[str, ...]
+    lugares: frozenset[str]  # onde pode ser titular: posições, G, F e UTIL
     estado: str
     equipa_nba: int  # 0: sem equipa
     media: Decimal | None  # None: ainda não jogou esta época
@@ -162,6 +163,9 @@ def _ler_jogador(dados: object, epoca: int) -> Jogador:
         id=ler_inteiro(dados, "id"),
         nome=nome,
         posicoes=posicoes,
+        lugares=frozenset(
+            lugar for lugar in lugares if lugar is not None and lugar not in FORA_DO_CINCO
+        ),
         estado=ler_texto(dados, "injuryStatus"),
         equipa_nba=ler_inteiro(dados, "proTeamId"),
         media=_ler_media(dados, nome, epoca),

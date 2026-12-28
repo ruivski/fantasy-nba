@@ -18,6 +18,9 @@ class Calendario:
     ultimo_dia: int
     equipas_por_dia: Mapping[int, frozenset[int]]  # só dias com jogos
 
+    def data(self, dia: int) -> date:
+        return self.primeira_data + timedelta(days=dia - 1)
+
     def joga(self, equipa_nba: int, dia: int) -> bool:
         return equipa_nba in self.equipas_por_dia.get(dia, frozenset())
 

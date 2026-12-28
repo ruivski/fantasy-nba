@@ -11,6 +11,7 @@ from pathlib import Path
 from dotenv import dotenv_values
 
 from fantasy_nba.calendario import (
+    Calendario,
     dias_do_confronto,
     interpretar_calendario,
     interpretar_semanas_por_confronto,
@@ -22,6 +23,7 @@ from fantasy_nba.ecra import (
     descrever_leitura,
     descrever_limite,
     descrever_livres,
+    descrever_plano,
     descrever_prova,
     descrever_regras,
     escrever_mensagem_do_limite,
@@ -43,13 +45,15 @@ from fantasy_nba.limite import (
     contar_jogos,
     interpretar_jogos_usados,
 )
+from fantasy_nba.melhores import escolher_melhores
+from fantasy_nba.previsao import prever_jogos
 from fantasy_nba.prova import (
     dias_por_confronto,
     interpretar_confrontos_fechados,
     interpretar_planteis_do_dia,
     provar,
 )
-from fantasy_nba.regras import REGRAS_ESPERADAS, comparar_regras, interpretar_regras
+from fantasy_nba.regras import REGRAS_ESPERADAS, Regras, comparar_regras, interpretar_regras
 
 LIVRES_A_PEDIR = 100
 LIVRES_A_MOSTRAR = 15
@@ -62,11 +66,12 @@ def main(argumentos: list[str] | None = None) -> int:
         "comando",
         nargs="?",
         default="config",
-        choices=["config", "regras", "semana", "limite", "mensagem", "prova"],
+        choices=["config", "regras", "semana", "limite", "mensagem", "plano", "prova"],
         help="config: valida o .env; regras: compara as regras da liga com as esperadas; "
         "semana: mostra o confronto, a minha equipa e os jogadores livres; "
         "limite: conta os jogos de cada equipa e compara com o máximo da semana; "
         "mensagem: texto para o grupo, se alguém for passar o limite; "
+        "plano: os meus melhores jogos até ao fim da semana; "
         "prova: compara os nossos pontos com os da ESPN nos confrontos fechados",
     )
     # Um emoji no nome de uma equipa não pode parar o programa.
@@ -83,6 +88,8 @@ def main(argumentos: list[str] | None = None) -> int:
             return _mostrar_limite(config)
         if comando == "mensagem":
             return _mostrar_mensagem(config)
+        if comando == "plano":
+            return _mostrar_plano(config)
         if comando == "prova":
             return _mostrar_prova(config)
     except ErroConfiguracao as erro:
@@ -134,15 +141,19 @@ def _mostrar_semana(config: Configuracao) -> int:
 
 
 @dataclass(frozen=True)
-class _LimiteHoje:
+class _Semana:
     contagens: list[ContagemDaEquipa]
     confronto: int
     limite: int
     dia: int
+    dias: list[int]  # todos os dias do confronto
+    calendario: Calendario
+    regras: Regras
+    minha_equipa: int
     momento: datetime
 
 
-def _ler_limite(config: Configuracao) -> _LimiteHoje:
+def _ler_semana(config: Configuracao) -> _Semana:
     liga = ler_liga(config, ["mTeam", "mRoster", "mMatchupScore", "mSettings"])
     momento = datetime.now().astimezone()
     calendario = interpretar_calendario(ler_calendario(config.epoca))
@@ -151,26 +162,52 @@ def _ler_limite(config: Configuracao) -> _LimiteHoje:
     dias = dias_do_confronto(calendario, interpretar_semanas_por_confronto(liga), confronto)
     if dia not in dias:
         raise ErroResposta(f"o dia {dia} não pertence ao confronto {confronto}")
-    limite = calcular_limite(calendario, dias, interpretar_regras(liga).jogos_por_semana)
+    regras = interpretar_regras(liga)
+    limite = calcular_limite(calendario, dias, regras.jogos_por_semana)
     equipas = interpretar_equipas(liga, config.epoca)
     usados = interpretar_jogos_usados(liga, confronto)
     contagens = contar_jogos(equipas, usados, calendario, dia, limite)
-    return _LimiteHoje(contagens, confronto, limite, dia, momento)
+    return _Semana(
+        contagens=contagens,
+        confronto=confronto,
+        limite=limite,
+        dia=dia,
+        dias=dias,
+        calendario=calendario,
+        regras=regras,
+        minha_equipa=encontrar_minha_equipa(liga, config.swid),
+        momento=momento,
+    )
 
 
 def _mostrar_limite(config: Configuracao) -> int:
-    hoje = _ler_limite(config)
+    hoje = _ler_semana(config)
     print(descrever_limite(hoje.contagens, hoje.confronto, hoje.limite))
     print("\n" + descrever_leitura(hoje.dia, hoje.momento))
     return 0
 
 
 def _mostrar_mensagem(config: Configuracao) -> int:
-    hoje = _ler_limite(config)
+    hoje = _ler_semana(config)
     mensagem = escrever_mensagem_do_limite(
         hoje.contagens, hoje.confronto, hoje.limite, hoje.momento
     )
     print(mensagem or "Hoje ninguém passa o limite. Não há nada para enviar.")
+    return 0
+
+
+def _mostrar_plano(config: Configuracao) -> int:
+    semana = _ler_semana(config)
+    minha = next(c for c in semana.contagens if c.equipa.id == semana.minha_equipa)
+    # Quem está no IR não pode jogar sem sair de lá primeiro.
+    jogadores = [m.jogador for m in minha.equipa.plantel if m.lugar != "IR"]
+    jogos = prever_jogos(jogadores, semana.calendario, semana.dias, semana.dia)
+    por_usar = max(0, semana.limite - minha.usados)
+    escolhidos = escolher_melhores(jogos, semana.regras.lugares, por_usar)
+    usados = {escolhido.jogo for escolhido in escolhidos}
+    de_fora = [jogo for jogo in jogos if jogo not in usados and jogo.pontos > 0]
+    print(descrever_plano(escolhidos, de_fora, semana.calendario.data, por_usar))
+    print("\n" + descrever_leitura(semana.dia, semana.momento))
     return 0
 
 
