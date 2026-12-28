@@ -66,3 +66,26 @@
 - **Resultado em 9 confrontos fechados:** 1903 jogos, 372 dias, 54 totais, 54 contagens de jogos e 27 vencedores, sem diferenças. A fase 0 passa.
 - **O que isto não prova:** as estatísticas e os totais vêm ambos da ESPN. Prova que percebemos as regras, não que os dados de origem estão certos.
 - **Verificação noutra fonte (pequena):** no jogo de Wembanyama de 4 de novembro, a FantasyData tem os mesmos valores, exceto as faltas, que não mostra. No de Jokic desse dia, a notícia da AP confirma pontos, ressaltos e assistências. No de Wembanyama de 21 de novembro, a AP dá 18 ressaltos, como a ESPN, e a Bleacher Report dá 19.
+
+## 2026-12-28: o que aprendemos com projetos parecidos
+Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://github.com/dsaw04/espn-fantasy-bot). Não tem licença, por isso usamos ideias e não copiamos código.
+
+**Histórico pela parte pública da ESPN**
+- **Alternativa:** a biblioteca `nba_api`.
+- **Motivo:** o site da NBA não responde a muitos servidores na nuvem. A ESPN dá as mesmas estatísticas que já lemos, sem login. Experimentámos com três jogadores em cada uma das duas últimas épocas.
+- **Por testar:** se o histórico está completo e se inclui os jogadores que já saíram da liga.
+
+**Previsão por minutos x pontos por minuto**
+- **Alternativa:** prever logo o total de pontos, com um modelo mais complexo.
+- **Motivo:** os minutos mudam depressa e o rendimento por minuto muda devagar. O autor desse projeto diz ter baixado o erro de 6,83 para 6,40 pontos por jogo face à média da época. Não reproduzimos esses números, e a pontuação dele é outra.
+
+**Guardar cada sugestão antes do resultado**
+- **Alternativa:** só simular o passado.
+- **Motivo:** uma simulação pode usar, sem querermos, coisas que ainda não se sabiam. Uma sugestão guardada antes do jogo não.
+- **Por decidir na fase 1:** onde guardar. Tem dados da liga, por isso não pode ir para um repositório público.
+
+**Escolher os melhores jogos da semana inteira**
+- **Alternativa:** o melhor cinco de cada dia em separado, como faz esse projeto.
+- **Motivo:** com um limite de jogos, um jogo fraco à segunda pode tirar o lugar a um bom ao domingo. Não encontrámos código para esse limite em nenhum dos seis.
+
+**O que fica de fora:** trocas entre equipas, aplicação para telemóvel, redes neuronais e recolha de outros sites. Não respondem ao problema da liga e tornam o projeto difícil de explicar.

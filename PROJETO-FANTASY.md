@@ -35,13 +35,17 @@ Um assistente que vê todos os dias a minha equipa na ESPN e me manda uma notifi
 
 ## A regra central
 
-O valor de um jogador esta semana não é só a média dele:
+O valor de um jogador esta semana não é a média dele, nem a média vezes os jogos que faltam. É o que ele acrescenta aos **melhores jogos da semana**:
 
-    pontos esperados = pontos previstos por jogo x jogos que faltam na semana x probabilidade de jogar
+1. Para cada jogador e cada dia com jogo: pontos esperados = pontos previstos por jogo x probabilidade de jogar.
+2. Escolher os jogos com mais pontos esperados que cabem nas posições de cada dia, sem passar o limite de jogos da semana (34 com 7 dias).
+3. Ganho de uma troca = melhor semana com a troca - melhor semana sem ela.
+
+Escolher o melhor cinco de cada dia em separado não chega: pode gastar o limite em jogos fracos no início da semana e deixar de fora jogos bons no fim.
+
+Falta decidir como contar o que se perde nas semanas seguintes ao largar um jogador.
 
 Uma troca só é sugerida se o ganho esperado passar um mínimo (a definir com dados). Sem nada útil para dizer, não há notificação.
-
-Atenção: jogos a mais não contam se já não houver lugar no cinco nesse dia. O cálculo tem de ser feito dia a dia, com as posições.
 
 ## Fases
 
@@ -58,15 +62,20 @@ Se isto falhar, para-se aqui e repensa-se o projeto.
   - Jogos já usados + titulares com jogo hoje, comparados com o limite da semana (34, 29 ou 24). Só há mensagem se alguém for passar.
   - O programa manda o texto pronto a colar no WhatsApp do grupo. Sem envio automático para o WhatsApp.
   - Dizer a que horas foi lido: o cinco pode mudar até à hora de cada jogo.
-- [ ] Calcular os pontos esperados até ao fim da semana, para a minha equipa e para os livres.
+- [ ] Escolher os melhores jogos da semana, com as posições de cada dia e o limite de jogos. Começa com a média da época como previsão.
+- [ ] Calcular o ganho de cada troca possível com os livres.
+- [ ] Guardar cada sugestão antes de se saber o resultado, com a hora, as previsões e os livres desse momento. É o que permite medir o acerto mais tarde, e não se recupera depois.
 - [ ] Uma mensagem por dia com, no máximo, 3 coisas: lesionado a jogar, titular sem jogo, melhor troca.
 - [ ] Correr sozinho todos os dias, sem o meu computador ligado.
 
 ### 2. A parte forte para o CV
 
 - [ ] Guardar o histórico numa base de dados.
-- [ ] Previsão própria de pontos por jogo (forma recente, minutos, adversário, dias de descanso).
+- [ ] Ir buscar os jogos das épocas passadas à parte pública da ESPN, sem login.
+- [ ] Previsão própria: minutos previstos x pontos por minuto. Os minutos olham para os jogos mais recentes, os pontos por minuto para um período longo.
+- [ ] Só depois testar adversário e dias de descanso. Ficam se baixarem o erro.
 - [ ] Comparar com duas referências simples: a média da época e a projeção da ESPN.
+- [ ] Medir as sugestões guardadas na fase 1: quantos pontos deram a mais ou a menos?
 - [ ] Simular semanas passadas: quantos pontos teria ganho se seguisse as sugestões?
 
 Ao testar com o passado, usar só o que se sabia naquele dia. Senão os resultados saem bons demais e não valem nada.
@@ -80,17 +89,18 @@ Ao testar com o passado, usar só o que se sabia naquele dia. Senão os resultad
 
 | Parte | Escolha | Porquê |
 |---|---|---|
-| Linguagem | Python | Já existem bibliotecas para a ESPN e para a NBA, e acrescenta algo ao Java, C# e TypeScript do CV |
-| Dados da liga | `espn-api` | Tem equipas, jogadores livres, lesões, calendário e projeções |
-| Dados da NBA | `nba_api` | Histórico de jogos para a fase 2 |
+| Linguagem | Python | É a linguagem habitual em dados e previsões, e acrescenta algo ao Java, C# e TypeScript do CV |
+| Dados da liga | Pedidos nossos à ESPN, com `requests` | Um dado em falta dá erro, em vez de contar como 0 |
+| Histórico de jogos | Parte pública da ESPN | As mesmas estatísticas que já lemos, sem login e sem outra biblioteca |
 | Base de dados | SQLite, depois PostgreSQL se fizer falta | Zero configuração no início |
 | Notificações | Bot de Telegram | Simples e grátis |
 | Correr todos os dias | GitHub Actions agendado | Não precisa de servidor |
 
 ## Riscos
 
-- **A `espn-api` não é oficial.** Se a ESPN mudar algo, pode partir. Todo o acesso à ESPN fica num só módulo, para ser fácil de trocar.
+- **A ESPN não tem uma API oficial para isto.** Se mudar algo, o programa pode deixar de funcionar. Todo o acesso à ESPN fica num só módulo, para ser fácil de trocar.
 - **Liga privada precisa dos cookies `espn_s2` e `SWID`.** Valem como login: só em `.env` ou nos secrets do GitHub, nunca no código nem num chat.
+- **Os cookies expiram.** O programa tem de avisar quando a ESPN recusar o acesso, em vez de ficar calado.
 - **Só lê.** O assistente sugere, eu faço a troca na app da ESPN.
 - **Lesões mudam em cima da hora.** A mensagem deve dizer a que horas foram lidos os dados.
 
