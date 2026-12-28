@@ -112,6 +112,7 @@ def test_pontos_esperados(estado: str, media: int | None, pontos: list[int]) -> 
         id=1,
         nome="Jogador 1",
         posicoes=("PG",),
+        poste=False,
         lugares=frozenset({"PG"}),
         estado=estado,
         equipa_nba=7,

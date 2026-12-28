@@ -13,7 +13,7 @@ from fantasy_nba.campos import (
     tem_valor,
 )
 from fantasy_nba.erros import ErroResposta
-from fantasy_nba.regras import JOGOS_FEITOS, LUGARES, TODOS_OS_LUGARES
+from fantasy_nba.regras import JOGOS_FEITOS, LUGARES, POSICAO_POSTE, TODOS_OS_LUGARES
 
 POSICOES = ("PG", "SG", "SF", "PF", "C")
 FORA_DO_CINCO = ("BE", "IR")
@@ -24,6 +24,7 @@ class Jogador:
     id: int
     nome: str
     posicoes: tuple[str, ...]
+    poste: bool  # conta para o máximo de postes no plantel
     lugares: frozenset[str]  # onde pode ser titular: posições, G, F e UTIL
     estado: str
     equipa_nba: int  # 0: sem equipa
@@ -34,6 +35,8 @@ class Jogador:
 class JogadorDoPlantel:
     jogador: Jogador
     lugar: str
+    largavel: bool  # a ESPN não deixa largar algumas estrelas
+    bloqueado: bool  # já houve jogos hoje: as mudanças no plantel só contam amanhã
 
     @property
     def titular(self) -> bool:
@@ -44,6 +47,7 @@ class JogadorDoPlantel:
 class JogadorLivre:
     jogador: Jogador
     em_espera: bool  # acabado de largar: só se contrata depois dos waivers
+    bloqueado: bool
 
 
 @dataclass(frozen=True)
@@ -113,7 +117,13 @@ def interpretar_livres(resposta: object, epoca: int) -> list[JogadorLivre]:
         situacao = ler_texto(dados, "status")
         if situacao not in ("FREEAGENT", "WAIVERS"):
             raise ErroResposta(f"{jogador.nome} não está livre ({situacao})")
-        livres.append(JogadorLivre(jogador=jogador, em_espera=situacao == "WAIVERS"))
+        livres.append(
+            JogadorLivre(
+                jogador=jogador,
+                em_espera=situacao == "WAIVERS",
+                bloqueado=ler_booleano(dados, "rosterLocked"),
+            )
+        )
     return livres
 
 
@@ -150,7 +160,12 @@ def _ler_jogador_do_plantel(entrada: object, epoca: int) -> JogadorDoPlantel:
     if lugar is None:
         raise ErroResposta(f"há um jogador num lugar que não conhecemos ({numero})")
     jogador = _ler_jogador(ler_objeto(entrada, "playerPoolEntry", "player"), epoca)
-    return JogadorDoPlantel(jogador=jogador, lugar=lugar)
+    return JogadorDoPlantel(
+        jogador=jogador,
+        lugar=lugar,
+        largavel=ler_booleano(entrada, "playerPoolEntry", "player", "droppable"),
+        bloqueado=ler_booleano(entrada, "playerPoolEntry", "rosterLocked"),
+    )
 
 
 def _ler_jogador(dados: object, epoca: int) -> Jogador:
@@ -163,6 +178,7 @@ def _ler_jogador(dados: object, epoca: int) -> Jogador:
         id=ler_inteiro(dados, "id"),
         nome=nome,
         posicoes=posicoes,
+        poste=ler_inteiro(dados, "defaultPositionId") == int(POSICAO_POSTE),
         lugares=frozenset(
             lugar for lugar in lugares if lugar is not None and lugar not in FORA_DO_CINCO
         ),

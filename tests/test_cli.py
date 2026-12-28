@@ -113,3 +113,34 @@ def test_plano_mostra_os_melhores_jogos_que_faltam(
     ecra = capsys.readouterr().out
     assert "de 12 por usar" in ecra
     assert "Domingo 27/12" in ecra
+
+
+def test_troca_respeita_os_intocaveis_e_guarda_a_sugestao(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _preparar_limite(monkeypatch, tmp_path, usados=22)
+    dados = Path(__file__).parent / "dados"
+    livres = json.loads((dados / "livres.json").read_text(encoding="utf-8"))
+    monkeypatch.setattr(cli, "ler_livres", lambda *_: livres)
+
+    assert main(["troca"]) == 1
+    assert "falta o intocaveis.txt" in capsys.readouterr().err
+
+    liga = json.loads((dados / "semana.json").read_text(encoding="utf-8"))
+    nomes = [
+        [e["playerPoolEntry"]["player"]["fullName"] for e in equipa["roster"]["entries"]]
+        for equipa in liga["teams"]
+    ]
+    minha = next(lista for lista in nomes if "Luka Doncic" in lista)
+    outros = [nome for nome in minha if nome != "Brandon Ingram"]
+    (tmp_path / "intocaveis.txt").write_text("\n".join(outros), encoding="utf-8")
+
+    assert main(["troca"]) == 0
+    ecra = capsys.readouterr().out
+    assert "sai    Brandon Ingram" in ecra
+    assert (tmp_path / "dados" / "sugestoes.jsonl").is_file()
+
+    # Com toda a gente protegida, não sugere nada.
+    (tmp_path / "intocaveis.txt").write_text("\n".join(minha), encoding="utf-8")
+    assert main(["troca"]) == 0
+    assert "Fica como estás" in capsys.readouterr().out

@@ -18,7 +18,10 @@ CALENDARIO = Calendario(date(2026, 10, 20), 20, {HOJE: frozenset({1})})
 
 def _membro(lugar: str, equipa_nba: int = 1, estado: str = "ACTIVE") -> JogadorDoPlantel:
     return JogadorDoPlantel(
-        Jogador(1, "Jogador", ("PG",), frozenset({"PG"}), estado, equipa_nba, None), lugar
+        Jogador(1, "Jogador", ("PG",), False, frozenset({"PG"}), estado, equipa_nba, None),
+        lugar,
+        largavel=True,
+        bloqueado=False,
     )
 
 

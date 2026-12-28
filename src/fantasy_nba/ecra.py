@@ -9,6 +9,7 @@ from fantasy_nba.limite import ContagemDaEquipa
 from fantasy_nba.melhores import JogoEscolhido, JogoPossivel
 from fantasy_nba.prova import Relatorio
 from fantasy_nba.regras import LUGARES, Regras
+from fantasy_nba.trocas import Troca
 
 DIAS_DA_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
 ESTADOS = {
@@ -144,6 +145,44 @@ def descrever_plano(
             linhas.append(f"  fica de fora: {', '.join(fora)}")
     linhas.append("Datas dos Estados Unidos: os jogos da noite são de madrugada em Portugal.")
     return "\n".join(linhas)
+
+
+def descrever_trocas(
+    trocas: Sequence[Troca], data_do_dia: Callable[[int], date], outras: int
+) -> str:
+    if not trocas:
+        return "TROCA DO DIA: nenhuma dá mais pontos esta semana. Fica como estás."
+    melhor = trocas[0]
+    entra, sai = melhor.entra, melhor.sai
+    linhas = [
+        f"TROCA DO DIA: +{melhor.ganho:.1f} pontos esperados até ao fim da semana",
+        f"  entra  {_com_media(entra)}",
+        f"  sai    {_com_media(sai) if sai else 'ninguém, tens uma vaga'}",
+        "  no cinco: "
+        + ", ".join(
+            f"{DIAS_DA_SEMANA[data.weekday()].lower()} {data:%d/%m}"
+            for data in map(data_do_dia, melhor.dias_no_cinco)
+        ),
+        f"  conta a partir de {data_do_dia(melhor.desde):%d/%m}",
+    ]
+    if sai and (entra.media or 0) < (sai.media or 0):
+        linhas.append("  atenção: quem sai tem melhor média. Só compensa por ter mais jogos.")
+    if trocas[1 : outras + 1]:
+        linhas.append("Outras:")
+        linhas += [
+            f"  +{troca.ganho:.1f}  {_com_media(troca.entra)}"
+            + (f" por {troca.sai.nome}" if troca.sai else "")
+            for troca in trocas[1 : outras + 1]
+        ]
+    return "\n".join(linhas)
+
+
+def _com_media(jogador: Jogador) -> str:
+    media = "sem jogos" if jogador.media is None else f"média {jogador.media:.1f}"
+    estado = (
+        "" if jogador.estado == "ACTIVE" else f", {ESTADOS.get(jogador.estado, jogador.estado)}"
+    )
+    return f"{jogador.nome} ({media}{estado})"
 
 
 def _situacao(contagem: ContagemDaEquipa) -> str:

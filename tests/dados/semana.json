@@ -36,8 +36,11 @@
           "appliedAverage": 53.565000000000005
          }
         ],
-        "proTeamId": 7
-       }
+        "proTeamId": 7,
+        "defaultPositionId": 5,
+        "droppable": false
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -66,8 +69,11 @@
           "appliedAverage": 36.851612903225806
          }
         ],
-        "proTeamId": 20
-       }
+        "proTeamId": 20,
+        "defaultPositionId": 1,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -98,8 +104,11 @@
           "appliedAverage": 52.08275862068966
          }
         ],
-        "proTeamId": 6
-       }
+        "proTeamId": 6,
+        "defaultPositionId": 3,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -130,8 +139,11 @@
           "appliedAverage": 43.325
          }
         ],
-        "proTeamId": 19
-       }
+        "proTeamId": 19,
+        "defaultPositionId": 4,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -158,8 +170,11 @@
           "appliedAverage": 42.998275862068965
          }
         ],
-        "proTeamId": 7
-       }
+        "proTeamId": 7,
+        "defaultPositionId": 1,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -189,8 +204,11 @@
           "appliedAverage": 32.97142857142857
          }
         ],
-        "proTeamId": 5
-       }
+        "proTeamId": 5,
+        "defaultPositionId": 4,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -217,8 +235,11 @@
           "appliedAverage": 40.56315789473685
          }
         ],
-        "proTeamId": 9
-       }
+        "proTeamId": 9,
+        "defaultPositionId": 1,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -247,8 +268,11 @@
           "appliedAverage": 34.071875
          }
         ],
-        "proTeamId": 26
-       }
+        "proTeamId": 26,
+        "defaultPositionId": 1,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -275,8 +299,11 @@
           "appliedAverage": 35.60645161290322
          }
         ],
-        "proTeamId": 13
-       }
+        "proTeamId": 13,
+        "defaultPositionId": 5,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -304,8 +331,11 @@
           "appliedAverage": 29.429032258064513
          }
         ],
-        "proTeamId": 20
-       }
+        "proTeamId": 20,
+        "defaultPositionId": 2,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -334,8 +364,11 @@
           "appliedAverage": 29.398275862068964
          }
         ],
-        "proTeamId": 27
-       }
+        "proTeamId": 27,
+        "defaultPositionId": 3,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -362,8 +395,11 @@
           "appliedAverage": 36.315000000000005
          }
         ],
-        "proTeamId": 23
-       }
+        "proTeamId": 23,
+        "defaultPositionId": 1,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -392,8 +428,11 @@
           "appliedAverage": 28.065151515151513
          }
         ],
-        "proTeamId": 3
-       }
+        "proTeamId": 3,
+        "defaultPositionId": 2,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -420,8 +459,11 @@
           "appliedAverage": 31.231250000000003
          }
         ],
-        "proTeamId": 22
-       }
+        "proTeamId": 22,
+        "defaultPositionId": 1,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      }
     ]
@@ -459,8 +501,11 @@
           "appliedAverage": 54.434
          }
         ],
-        "proTeamId": 13
-       }
+        "proTeamId": 13,
+        "defaultPositionId": 1,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -490,8 +535,11 @@
           "appliedAverage": 36.88103448275862
          }
         ],
-        "proTeamId": 23
-       }
+        "proTeamId": 23,
+        "defaultPositionId": 5,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -522,8 +570,11 @@
           "appliedAverage": 46.18
          }
         ],
-        "proTeamId": 28
-       }
+        "proTeamId": 28,
+        "defaultPositionId": 3,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -552,8 +603,11 @@
           "appliedAverage": 39.05625
          }
         ],
-        "proTeamId": 11
-       }
+        "proTeamId": 11,
+        "defaultPositionId": 1,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -583,8 +637,11 @@
           "appliedAverage": 44.57592592592592
          }
         ],
-        "proTeamId": 27
-       }
+        "proTeamId": 27,
+        "defaultPositionId": 5,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -611,8 +668,11 @@
           "appliedAverage": 30.280357142857145
          }
         ],
-        "proTeamId": 12
-       }
+        "proTeamId": 12,
+        "defaultPositionId": 1,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -642,8 +702,11 @@
           "appliedAverage": 36.02758620689655
          }
         ],
-        "proTeamId": 3
-       }
+        "proTeamId": 3,
+        "defaultPositionId": 4,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -672,8 +735,11 @@
           "appliedAverage": 34.846774193548384
          }
         ],
-        "proTeamId": 1
-       }
+        "proTeamId": 1,
+        "defaultPositionId": 2,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -700,8 +766,11 @@
           "appliedAverage": 37.63863636363636
          }
         ],
-        "proTeamId": 20
-       }
+        "proTeamId": 20,
+        "defaultPositionId": 5,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -730,8 +799,11 @@
           "appliedAverage": 32.985
          }
         ],
-        "proTeamId": 29
-       }
+        "proTeamId": 29,
+        "defaultPositionId": 4,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -762,8 +834,11 @@
           "appliedAverage": 25.314285714285713
          }
         ],
-        "proTeamId": 12
-       }
+        "proTeamId": 12,
+        "defaultPositionId": 3,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -792,8 +867,11 @@
           "appliedAverage": 30.708823529411763
          }
         ],
-        "proTeamId": 29
-       }
+        "proTeamId": 29,
+        "defaultPositionId": 2,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -821,8 +899,11 @@
           "appliedAverage": 29.168518518518518
          }
         ],
-        "proTeamId": 25
-       }
+        "proTeamId": 25,
+        "defaultPositionId": 5,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      },
      {
@@ -851,8 +932,11 @@
           "appliedAverage": 26.166
          }
         ],
-        "proTeamId": 28
-       }
+        "proTeamId": 28,
+        "defaultPositionId": 4,
+        "droppable": true
+       },
+       "rosterLocked": false
       }
      }
     ]
