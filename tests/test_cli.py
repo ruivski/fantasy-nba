@@ -74,7 +74,16 @@ def _preparar_limite(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, usados: in
         ]
         for dia in range(1, 70)
     }
-    equipas = [{"id": numero, "proGamesByScoringPeriod": jogos} for numero in range(1, 31)]
+    equipas = [
+        {
+            "id": numero,
+            "proGamesByScoringPeriod": {
+                dia: [{**jogo, "homeProTeamId": numero, "awayProTeamId": 99} for jogo in do_dia]
+                for dia, do_dia in jogos.items()
+            },
+        }
+        for numero in range(1, 31)
+    ]
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".env").write_text(
         "ESPN_LEAGUE_ID=123\nESPN_SEASON=2027\nESPN_S2=falso\nSWID={dono-1}\n", encoding="utf-8"

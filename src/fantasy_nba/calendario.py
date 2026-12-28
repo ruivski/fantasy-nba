@@ -1,7 +1,7 @@
 """Calendário da NBA e semanas da liga. Sem rede nem datas escondidas."""
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
 from fantasy_nba.campos import ler_inteiro, ler_lista, ler_objeto
@@ -17,6 +17,7 @@ class Calendario:
     primeira_data: date  # a data do dia 1 da época
     ultimo_dia: int
     equipas_por_dia: Mapping[int, frozenset[int]]  # só dias com jogos
+    adversarios: Mapping[tuple[int, int], int] = field(default_factory=dict)  # (equipa, dia)
 
     def data(self, dia: int) -> date:
         return self.primeira_data + timedelta(days=dia - 1)
@@ -28,6 +29,7 @@ class Calendario:
 def interpretar_calendario(resposta: object) -> Calendario:
     por_dia: dict[int, set[int]] = {}
     datas_do_dia_1: set[date] = set()
+    adversarios: dict[tuple[int, int], int] = {}
     for equipa in ler_lista(resposta, "settings", "proTeams"):
         numero = ler_inteiro(equipa, "id")
         jogos_por_dia = ler_objeto(equipa, "proGamesByScoringPeriod")
@@ -38,6 +40,7 @@ def interpretar_calendario(resposta: object) -> Calendario:
                 data = (inicio - RECUO_PARA_DATA_LOCAL).date()
                 datas_do_dia_1.add(data - timedelta(days=dia - 1))
                 por_dia.setdefault(dia, set()).add(numero)
+                adversarios[numero, dia] = _ler_adversario(jogo, numero)
     if not por_dia:
         raise ErroResposta("o calendário da NBA veio vazio")
     if len(datas_do_dia_1) != 1:
@@ -46,7 +49,16 @@ def interpretar_calendario(resposta: object) -> Calendario:
         primeira_data=datas_do_dia_1.pop(),
         ultimo_dia=max(por_dia),
         equipas_por_dia={dia: frozenset(equipas) for dia, equipas in por_dia.items()},
+        adversarios=adversarios,
     )
+
+
+def _ler_adversario(jogo: object, equipa: int) -> int:
+    as_duas = [ler_inteiro(jogo, "homeProTeamId"), ler_inteiro(jogo, "awayProTeamId")]
+    if equipa not in as_duas:
+        raise ErroResposta(f"o calendário da equipa {equipa} tem um jogo de outras equipas")
+    as_duas.remove(equipa)
+    return as_duas[0]
 
 
 def interpretar_semanas_por_confronto(resposta: object) -> dict[int, list[int]]:

@@ -23,7 +23,12 @@ SEMANAS = {**{n: [n] for n in range(1, 21)}, 21: [21, 22], 22: [23, 24]}
 
 
 def _jogo(dia: int, inicio: datetime) -> dict[str, int]:
-    return {"scoringPeriodId": dia, "date": int(inicio.timestamp() * 1000)}
+    return {
+        "scoringPeriodId": dia,
+        "date": int(inicio.timestamp() * 1000),
+        "homeProTeamId": 7,
+        "awayProTeamId": 9,
+    }
 
 
 def _resposta(jogos: dict[str, list[dict[str, int]]]) -> dict[str, object]:
@@ -42,6 +47,14 @@ def test_le_as_equipas_que_jogam_em_cada_dia() -> None:
     assert calendario.ultimo_dia == 3
     assert [calendario.joga(7, dia) for dia in (1, 2, 3)] == [True, False, True]
     assert not calendario.joga(8, 1)
+    assert calendario.adversarios == {(7, 1): 9, (7, 3): 9}
+
+
+def test_jogo_de_outras_equipas_da_erro() -> None:
+    jogo = {**_jogo(1, datetime(2026, 10, 21, 1, 30, tzinfo=UTC)), "homeProTeamId": 8}
+
+    with pytest.raises(ErroResposta, match="equipa 7"):
+        interpretar_calendario(_resposta({"1": [jogo]}))
 
 
 def test_dia_que_nao_bate_com_a_data_da_erro() -> None:

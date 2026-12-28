@@ -9,7 +9,7 @@ from fantasy_nba.melhores import JogoPossivel
 from fantasy_nba.papel import Papeis
 
 # Fica no registo das sugestões, para não misturar versões quando se medir se acertaram.
-VERSAO = "minutos e ausências, v1"
+VERSAO = "minutos, ausências e adversário, v2"
 
 
 def prever_jogos(

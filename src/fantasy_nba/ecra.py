@@ -12,6 +12,7 @@ from fantasy_nba.prova import Relatorio
 from fantasy_nba.regras import LUGARES, Regras
 from fantasy_nba.trocas import Troca
 
+EFEITO_A_MOSTRAR = Decimal("0.02")  # abaixo de 2% o adversário é normal
 DIAS_DA_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
 ESTADOS = {
     "ACTIVE": "",
@@ -167,8 +168,7 @@ def descrever_trocas(
         *(_descrever_papel(sai, papeis) if sai else []),
         "  no cinco: "
         + ", ".join(
-            f"{DIAS_DA_SEMANA[data.weekday()].lower()} {data:%d/%m}"
-            for data in map(data_do_dia, melhor.dias_no_cinco)
+            _descrever_dia(entra, dia, data_do_dia(dia), papeis) for dia in melhor.dias_no_cinco
         ),
         f"  conta a partir de {data_do_dia(melhor.desde):%d/%m}",
     ]
@@ -182,6 +182,14 @@ def descrever_trocas(
             for troca in trocas[1 : outras + 1]
         ]
     return "\n".join(linhas)
+
+
+def _descrever_dia(jogador: Jogador, dia: int, data: date, papeis: Papeis) -> str:
+    texto = f"{DIAS_DA_SEMANA[data.weekday()].lower()} {data:%d/%m}"
+    efeito = papeis.efeito_do_adversario(jogador.equipa_nba, dia)
+    if abs(efeito - 1) < EFEITO_A_MOSTRAR:
+        return texto
+    return f"{texto} (adversário {'fácil' if efeito > 1 else 'difícil'})"
 
 
 def _descrever_papel(jogador: Jogador, papeis: Papeis) -> list[str]:
