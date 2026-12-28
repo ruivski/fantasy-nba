@@ -1,0 +1,196 @@
+"""Equipas, jogadores e confronto: interpretar as respostas da ESPN. Sem rede."""
+
+from dataclasses import dataclass
+from decimal import Decimal
+
+from fantasy_nba.campos import (
+    ler_booleano,
+    ler_decimal,
+    ler_inteiro,
+    ler_lista,
+    ler_objeto,
+    ler_texto,
+    tem_valor,
+)
+from fantasy_nba.erros import ErroResposta
+from fantasy_nba.regras import JOGOS_FEITOS, LUGARES, TODOS_OS_LUGARES
+
+POSICOES = ("PG", "SG", "SF", "PF", "C")
+FORA_DO_CINCO = ("BE", "IR")
+
+
+@dataclass(frozen=True)
+class Jogador:
+    id: int
+    nome: str
+    posicoes: tuple[str, ...]
+    estado: str
+    media: Decimal | None  # None: ainda não jogou esta época
+
+
+@dataclass(frozen=True)
+class JogadorDoPlantel:
+    jogador: Jogador
+    lugar: str
+
+    @property
+    def titular(self) -> bool:
+        return self.lugar not in FORA_DO_CINCO
+
+
+@dataclass(frozen=True)
+class JogadorLivre:
+    jogador: Jogador
+    em_espera: bool  # acabado de largar: só se contrata depois dos waivers
+
+
+@dataclass(frozen=True)
+class Equipa:
+    id: int
+    nome: str
+    plantel: tuple[JogadorDoPlantel, ...]
+
+
+@dataclass(frozen=True)
+class Lado:
+    """Uma das duas equipas de um confronto."""
+
+    equipa: Equipa
+    pontos: Decimal
+    jogos: int
+    limite_atingido: bool
+
+
+@dataclass(frozen=True)
+class Confronto:
+    numero: int
+    meu: Lado
+    adversario: Lado
+
+
+def interpretar_dia(resposta: object) -> int:
+    """Número do dia da época, como a ESPN o conta (1 é o primeiro dia com jogos)."""
+    return ler_inteiro(resposta, "scoringPeriodId")
+
+
+def encontrar_minha_equipa(resposta: object, swid: str) -> int:
+    """O SWID do login é também o identificador do dono da equipa."""
+    minhas = [
+        ler_inteiro(equipa, "id")
+        for equipa in ler_lista(resposta, "teams")
+        if tem_valor(equipa, "owners") and swid in ler_lista(equipa, "owners")
+    ]
+    if len(minhas) != 1:
+        raise ErroResposta(f"esperava encontrar 1 equipa tua, encontrei {len(minhas)}")
+    return minhas[0]
+
+
+def interpretar_equipas(resposta: object, epoca: int) -> dict[int, Equipa]:
+    equipas: dict[int, Equipa] = {}
+    for dados in ler_lista(resposta, "teams"):
+        numero = ler_inteiro(dados, "id")
+        plantel = tuple(
+            _ler_jogador_do_plantel(entrada, epoca)
+            for entrada in ler_lista(dados, "roster", "entries")
+        )
+        equipas[numero] = Equipa(id=numero, nome=ler_texto(dados, "name"), plantel=plantel)
+    return equipas
+
+
+def interpretar_livres(resposta: object, epoca: int) -> list[JogadorLivre]:
+    livres: list[JogadorLivre] = []
+    for dados in ler_lista(resposta, "players"):
+        jogador = _ler_jogador(ler_objeto(dados, "player"), epoca)
+        situacao = ler_texto(dados, "status")
+        if situacao not in ("FREEAGENT", "WAIVERS"):
+            raise ErroResposta(f"{jogador.nome} não está livre ({situacao})")
+        livres.append(JogadorLivre(jogador=jogador, em_espera=situacao == "WAIVERS"))
+    return livres
+
+
+def interpretar_confronto(
+    resposta: object, equipas: dict[int, Equipa], minha_equipa: int
+) -> Confronto:
+    """Encontra o meu confronto da semana atual."""
+    numero = ler_inteiro(resposta, "status", "currentMatchupPeriod")
+    for dados in ler_lista(resposta, "schedule"):
+        if ler_inteiro(dados, "matchupPeriodId") != numero:
+            continue
+        # Nos playoffs uma equipa pode ficar sem adversário.
+        lados = [
+            _ler_lado(ler_objeto(dados, nome), equipas)
+            for nome in ("home", "away")
+            if tem_valor(dados, nome)
+        ]
+        if minha_equipa not in [lado.equipa.id for lado in lados]:
+            continue
+        if len(lados) != 2:
+            raise ErroResposta(f"não tens adversário no confronto {numero}")
+        meu, adversario = sorted(lados, key=lambda lado: lado.equipa.id != minha_equipa)
+        return Confronto(numero=numero, meu=meu, adversario=adversario)
+    raise ErroResposta(f"a tua equipa não aparece no confronto {numero}")
+
+
+def _ler_jogador_do_plantel(entrada: object, epoca: int) -> JogadorDoPlantel:
+    numero = ler_inteiro(entrada, "lineupSlotId")
+    lugar = LUGARES.get(numero)
+    if lugar is None:
+        raise ErroResposta(f"há um jogador num lugar que não conhecemos ({numero})")
+    jogador = _ler_jogador(ler_objeto(entrada, "playerPoolEntry", "player"), epoca)
+    return JogadorDoPlantel(jogador=jogador, lugar=lugar)
+
+
+def _ler_jogador(dados: object, epoca: int) -> Jogador:
+    lugares = [LUGARES.get(n) for n in ler_lista(dados, "eligibleSlots") if isinstance(n, int)]
+    posicoes = tuple(posicao for posicao in POSICOES if posicao in lugares)
+    nome = ler_texto(dados, "fullName")
+    if not posicoes:
+        raise ErroResposta(f"{nome} não tem nenhuma posição")
+    return Jogador(
+        id=ler_inteiro(dados, "id"),
+        nome=nome,
+        posicoes=posicoes,
+        estado=ler_texto(dados, "injuryStatus"),
+        media=_ler_media(dados, nome, epoca),
+    )
+
+
+def _ler_media(dados: object, nome: str, epoca: int) -> Decimal | None:
+    total_da_epoca = f"00{epoca}"
+    for bloco in ler_lista(dados, "stats"):
+        if not isinstance(bloco, dict) or bloco.get("id") != total_da_epoca:
+            continue
+        if tem_valor(bloco, "appliedAverage"):
+            return ler_decimal(bloco, "appliedAverage")
+        jogou = tem_valor(bloco, "stats") and tem_valor(bloco["stats"], str(JOGOS_FEITOS))
+        if jogou and ler_decimal(bloco, "stats", str(JOGOS_FEITOS)) > 0:
+            raise ErroResposta(f"{nome} já jogou esta época, mas falta a média")
+    return None
+
+
+def _ler_lado(dados: dict[str, object], equipas: dict[int, Equipa]) -> Lado:
+    numero = ler_inteiro(dados, "teamId")
+    if numero not in equipas:
+        raise ErroResposta(f"o confronto tem uma equipa desconhecida ({numero})")
+    # Os campos "Live" incluem os jogos de hoje. A ESPN só os envia durante o confronto.
+    pontos = ler_decimal(
+        dados, "totalPointsLive" if tem_valor(dados, "totalPointsLive") else "totalPoints"
+    )
+    resumo = ler_objeto(
+        dados,
+        "cumulativeScoreLive" if tem_valor(dados, "cumulativeScoreLive") else "cumulativeScore",
+    )
+    if not tem_valor(resumo, "statBySlot"):
+        # Normal antes do primeiro jogo, e só nessa altura.
+        if pontos != 0:
+            raise ErroResposta("há pontos no confronto, mas falta o número de jogos")
+        return Lado(equipas[numero], pontos, jogos=0, limite_atingido=False)
+    caminho = ("statBySlot", TODOS_OS_LUGARES)
+    if ler_inteiro(resumo, *caminho, "statId") != JOGOS_FEITOS:
+        raise ErroResposta("o limite do confronto não é em jogos feitos")
+    return Lado(
+        equipa=equipas[numero],
+        pontos=pontos,
+        jogos=int(ler_decimal(resumo, *caminho, "value")),
+        limite_atingido=ler_booleano(resumo, *caminho, "limitExceeded"),
+    )

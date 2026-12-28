@@ -14,8 +14,9 @@ Um assistente que vê todos os dias a minha equipa na ESPN e me manda uma notifi
 
 - Privada, formato Head to Head Points. O ID fica no `.env`.
 - 13 jogadores: 10 titulares (PG, SG, SF, PF, C, G, F, 3 UTIL) e 3 no banco. Mais 1 lugar IR (lesionados). Máximo de 4 postes (C).
-- Máximo de 34 jogos por confronto de 7 dias (a ESPN guarda 4,857 por dia). Por confirmar: o que acontece ao passar.
-- 7 contratações por confronto de 7 dias. Espera de 1 dia nos waivers (jogadores acabados de largar).
+- Máximo de 34 jogos por confronto de 7 dias. A ESPN guarda 4,857 por dia com jogos NBA: com 6 dias são 29, com 5 são 24. O dia em que se atinge conta todo e nos dias seguintes nenhum jogo conta.
+- **Regra da casa:** se uma equipa passar o limite, o gestor da liga retira à mão as maiores pontuações, tantas quantos os jogos a mais. A correção aparece no campo `adjustment` da ESPN.
+- 7 contratações por confronto de 7 dias (1 por dia; por confirmar se também desce em semanas curtas). Espera de 1 dia nos waivers (jogadores acabados de largar).
 - A lista de jogadores que não se podem largar está ativa. A proteção de lesionados está desligada.
 - 20 confrontos na época regular, depois 2 rondas de playoffs de 2 semanas.
 

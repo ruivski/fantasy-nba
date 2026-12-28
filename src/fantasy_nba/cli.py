@@ -1,15 +1,34 @@
 """Comandos do terminal."""
 
 import argparse
+import io
 import sys
+from datetime import datetime
 from pathlib import Path
 
 from dotenv import dotenv_values
 
 from fantasy_nba.configuracao import Configuracao, ErroConfiguracao, criar_configuracao
+from fantasy_nba.ecra import (
+    descrever_confronto,
+    descrever_equipa,
+    descrever_leitura,
+    descrever_livres,
+    descrever_regras,
+)
 from fantasy_nba.erros import ErroESPN
-from fantasy_nba.espn import ler_liga
-from fantasy_nba.regras import REGRAS_ESPERADAS, Regras, comparar_regras, interpretar_regras
+from fantasy_nba.espn import ler_liga, ler_livres
+from fantasy_nba.liga import (
+    encontrar_minha_equipa,
+    interpretar_confronto,
+    interpretar_dia,
+    interpretar_equipas,
+    interpretar_livres,
+)
+from fantasy_nba.regras import REGRAS_ESPERADAS, comparar_regras, interpretar_regras
+
+LIVRES_A_PEDIR = 100
+LIVRES_A_MOSTRAR = 15
 
 
 def main(argumentos: list[str] | None = None) -> int:
@@ -18,14 +37,20 @@ def main(argumentos: list[str] | None = None) -> int:
         "comando",
         nargs="?",
         default="config",
-        choices=["config", "regras"],
-        help="config: valida o .env; regras: compara as regras da liga com as esperadas",
+        choices=["config", "regras", "semana"],
+        help="config: valida o .env; regras: compara as regras da liga com as esperadas; "
+        "semana: mostra o confronto, a minha equipa e os jogadores livres",
     )
+    # Um emoji no nome de uma equipa não pode parar o programa.
+    if isinstance(sys.stdout, io.TextIOWrapper):
+        sys.stdout.reconfigure(errors="replace")
     comando = analisador.parse_args(argumentos).comando
     try:
         config = _carregar_configuracao(Path(".env"))
         if comando == "regras":
             return _mostrar_regras(config)
+        if comando == "semana":
+            return _mostrar_semana(config)
     except ErroConfiguracao as erro:
         print(f"Erro no .env: {erro}", file=sys.stderr)
         return 1
@@ -45,7 +70,7 @@ def _carregar_configuracao(caminho: Path) -> Configuracao:
 
 def _mostrar_regras(config: Configuracao) -> int:
     regras = interpretar_regras(ler_liga(config, ["mSettings"]))
-    print(_descrever(regras))
+    print(descrever_regras(regras))
     diferencas = comparar_regras(REGRAS_ESPERADAS, regras)
     if diferencas:
         print("\nAs regras da ESPN não são as esperadas:", file=sys.stderr)
@@ -56,15 +81,19 @@ def _mostrar_regras(config: Configuracao) -> int:
     return 0
 
 
-def _descrever(regras: Regras) -> str:
-    pontos = sorted(regras.pontos.items(), key=lambda par: par[1], reverse=True)
-    linhas = [
-        f"Formato: {regras.formato}, {regras.equipas} equipas",
-        "Lugares: " + ", ".join(f"{total} {nome}" for nome, total in regras.lugares.items()),
-        f"Limites por semana: {regras.jogos_por_semana} jogos, "
-        f"{regras.contratacoes_por_semana} contratações",
-        f"Máximo de postes: {regras.maximo_postes}",
-        "Pontos:",
-        *(f"  {nome:<5}{valor:>6}" for nome, valor in pontos),
+def _mostrar_semana(config: Configuracao) -> int:
+    liga = ler_liga(config, ["mTeam", "mRoster", "mMatchupScore"])
+    momento = datetime.now().astimezone()
+    dia = interpretar_dia(liga)
+    equipas = interpretar_equipas(liga, config.epoca)
+    minha = encontrar_minha_equipa(liga, config.swid)
+    confronto = interpretar_confronto(liga, equipas, minha)
+    livres = interpretar_livres(ler_livres(config, dia, LIVRES_A_PEDIR), config.epoca)
+    partes = [
+        descrever_confronto(confronto),
+        descrever_equipa(equipas[minha]),
+        descrever_livres(livres, LIVRES_A_MOSTRAR),
+        descrever_leitura(dia, momento),
     ]
-    return "\n".join(linhas)
+    print("\n\n".join(partes))
+    return 0

@@ -1,0 +1,143 @@
+{
+ "players": [
+  {
+   "status": "FREEAGENT",
+   "player": {
+    "id": 4278039,
+    "fullName": "Nickeil Alexander-Walker",
+    "eligibleSlots": [
+     0,
+     1,
+     5,
+     7,
+     8,
+     11,
+     12,
+     13
+    ],
+    "injuryStatus": "ACTIVE",
+    "stats": [
+     {
+      "id": "002027",
+      "stats": {
+       "42": 31.0
+      },
+      "appliedAverage": 27.738709677419354
+     }
+    ]
+   }
+  },
+  {
+   "status": "FREEAGENT",
+   "player": {
+    "id": 4433621,
+    "fullName": "Jalen Duren",
+    "eligibleSlots": [
+     4,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "injuryStatus": "OUT",
+    "stats": [
+     {
+      "id": "002027",
+      "stats": {
+       "42": 3.0
+      },
+      "appliedAverage": 28.383333333333336
+     }
+    ]
+   }
+  },
+  {
+   "status": "FREEAGENT",
+   "player": {
+    "id": 4433287,
+    "fullName": "Brandon Miller",
+    "eligibleSlots": [
+     1,
+     2,
+     5,
+     6,
+     7,
+     8,
+     10,
+     11,
+     12,
+     13
+    ],
+    "injuryStatus": "ACTIVE",
+    "stats": [
+     {
+      "id": "002027",
+      "stats": {
+       "42": 29.0
+      },
+      "appliedAverage": 27.346551724137928
+     }
+    ]
+   }
+  },
+  {
+   "status": "FREEAGENT",
+   "player": {
+    "id": 4066383,
+    "fullName": "Miles Bridges",
+    "eligibleSlots": [
+     2,
+     3,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "injuryStatus": "ACTIVE",
+    "stats": [
+     {
+      "id": "002027",
+      "stats": {
+       "42": 31.0
+      },
+      "appliedAverage": 27.90806451612903
+     }
+    ]
+   }
+  },
+  {
+   "status": "FREEAGENT",
+   "player": {
+    "id": 3934719,
+    "fullName": "OG Anunoby",
+    "eligibleSlots": [
+     2,
+     3,
+     6,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13
+    ],
+    "injuryStatus": "ACTIVE",
+    "stats": [
+     {
+      "id": "002027",
+      "stats": {
+       "42": 26.0
+      },
+      "appliedAverage": 26.357692307692307
+     }
+    ]
+   }
+  }
+ ]
+}

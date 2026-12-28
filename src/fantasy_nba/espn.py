@@ -1,6 +1,7 @@
 """Único módulo que fala com a ESPN. Só lê, e falha com um erro claro."""
 
-from collections.abc import Sequence
+import json
+from collections.abc import Mapping, Sequence
 
 import requests
 
@@ -13,11 +14,39 @@ TEMPO_LIMITE = (5, 20)  # segundos: para ligar, para receber dados
 
 def ler_liga(config: Configuracao, vistas: Sequence[str]) -> dict[str, object]:
     """Pede à ESPN as partes da liga indicadas em `vistas`."""
+    dados = _pedir(config, {"view": list(vistas)}, {})
+    if dados.get("id") != config.id_liga or dados.get("seasonId") != config.epoca:
+        raise ErroResposta("a ESPN devolveu outra liga ou outra época")
+    return dados
+
+
+def ler_livres(config: Configuracao, dia: int, quantos: int) -> dict[str, object]:
+    """Pede os jogadores sem equipa na liga, dos mais usados para os menos usados na ESPN."""
+    filtro = {
+        "players": {
+            "filterStatus": {"value": ["FREEAGENT", "WAIVERS"]},
+            "limit": quantos,
+            "sortPercOwned": {"sortPriority": 1, "sortAsc": False},
+        }
+    }
+    return _pedir(
+        config,
+        {"view": "kona_player_info", "scoringPeriodId": dia},
+        {"x-fantasy-filter": json.dumps(filtro)},
+    )
+
+
+def _pedir(
+    config: Configuracao,
+    parametros: Mapping[str, str | int | list[str]],
+    cabecalhos: dict[str, str],
+) -> dict[str, object]:
     url = f"{URL_BASE}/seasons/{config.epoca}/segments/0/leagues/{config.id_liga}"
     try:
         resposta = requests.get(
             url,
-            params={"view": list(vistas)},
+            params=dict(parametros),
+            headers=cabecalhos,
             cookies={"espn_s2": config.espn_s2, "SWID": config.swid},
             timeout=TEMPO_LIMITE,
             # Um redirecionamento podia levar os cookies para outro endereço.
@@ -43,6 +72,4 @@ def ler_liga(config: Configuracao, vistas: Sequence[str]) -> dict[str, object]:
         raise ErroResposta("a ESPN não devolveu JSON") from None
     if not isinstance(dados, dict):
         raise ErroResposta("a resposta da ESPN não tem o formato esperado")
-    if dados.get("id") != config.id_liga or dados.get("seasonId") != config.epoca:
-        raise ErroResposta("a ESPN devolveu outra liga ou outra época")
     return dados
