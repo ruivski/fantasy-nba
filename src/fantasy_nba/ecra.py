@@ -98,6 +98,26 @@ def descrever_limite(contagens: Sequence[ContagemDaEquipa], confronto: int, limi
     return "\n".join(linhas)
 
 
+def escrever_mensagem_do_limite(
+    contagens: Sequence[ContagemDaEquipa], confronto: int, limite: int, momento: datetime
+) -> str | None:
+    """Texto para colar no WhatsApp. None se hoje ninguém for passar o limite."""
+    em_risco = [c for c in contagens if c.a_mais and not c.ja_atingido]
+    if not em_risco:
+        return None
+    # No WhatsApp, os asteriscos põem o texto a negrito.
+    linhas = [f"⚠️ *Limite de jogos*: confronto {confronto}, máximo de {limite}"]
+    linhas += [
+        f"- {c.equipa.nome}: {c.usados} usados + {c.hoje} titulares hoje = {c.previstos}. "
+        f"*Passa por {c.a_mais}*"
+        for c in em_risco
+    ]
+    linhas.append(
+        f"Visto às {momento:%H:%M}, a contar com quem está em dúvida. O cinco ainda pode mudar."
+    )
+    return "\n".join(linhas)
+
+
 def _situacao(contagem: ContagemDaEquipa) -> str:
     notas = []
     if contagem.ja_atingido:
