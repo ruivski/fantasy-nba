@@ -112,3 +112,17 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Lesões:** quem está fora vale 0 até mudar de estado, porque não lemos a data de regresso. Quem está em dúvida vale metade no jogo de hoje. Este 0,5 é um palpite, por medir.
 - **Repetido nos 9 confrontos fechados:** a minha equipa fazia 10 188 pontos em vez de 10 096 (+10 por semana). Nas 6 equipas juntas, +14 por equipa e semana, mas em duas delas ficava pior.
 - **Cuidado com este número:** a repetição já sabia quem jogou em cada dia, por isso é otimista.
+
+## 2026-12-28: lista de intocáveis em vez de calcular o valor até ao fim da época
+- **Alternativa:** comparar a média de cada jogador com a do melhor livre, vezes os jogos que faltam. Falha com lesionados, porque não sabemos quando voltam.
+- **Como:** `intocaveis.txt`, um nome por linha, fora do repositório. Um nome que não esteja na equipa dá erro: ignorá-lo deixava o jogador desprotegido por um engano a escrever.
+- **Limite desta escolha:** o ganho só olha para a semana atual. Quem não está na lista pode sair por um jogador de média pior com mais jogos; o ecrã avisa.
+
+## 2026-12-28: o ganho de uma troca é a diferença entre dois planos
+- **Alternativa:** média do jogador vezes o número de jogos dele.
+- **Motivo:** essa conta exagera, porque inclui jogos que ficavam no banco ou não cabiam no limite.
+- **Regras da ESPN respeitadas:** máximo de 4 postes, jogadores que não se podem largar, jogadores em espera e plantel fechado depois do primeiro jogo do dia.
+
+## 2026-12-28: sugestões guardadas num ficheiro local
+- **Alternativa:** base de dados. É demais para uma linha por dia.
+- **Como:** `dados/sugestoes.jsonl`, fora do repositório. Guarda também os dias sem sugestão, para a avaliação não olhar só para os casos bons.
