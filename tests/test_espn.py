@@ -5,7 +5,7 @@ import requests
 
 from fantasy_nba.configuracao import Configuracao
 from fantasy_nba.erros import ErroAcesso, ErroESPN, ErroLigacao, ErroResposta
-from fantasy_nba.espn import ler_liga, ler_livres, ler_planteis_do_dia
+from fantasy_nba.espn import ler_calendario, ler_liga, ler_livres, ler_planteis_do_dia
 
 CONFIG = Configuracao(id_liga=987654, epoca=2027, espn_s2="s2-falso", swid="{swid-falso}")
 
@@ -90,3 +90,12 @@ def test_dia_diferente_do_pedido_da_erro(monkeypatch: pytest.MonkeyPatch) -> Non
     assert ler_planteis_do_dia(CONFIG, confronto=2, dia=8) == corpo
     with pytest.raises(ErroResposta, match="pedimos o dia 7"):
         ler_planteis_do_dia(CONFIG, confronto=2, dia=7)
+
+
+def test_calendario_nao_envia_os_cookies(monkeypatch: pytest.MonkeyPatch) -> None:
+    pedido = _responder(monkeypatch, 200, '{"settings": {}}')
+
+    ler_calendario(2027)
+
+    assert pedido["cookies"] == {}
+    assert str(pedido["url"]).endswith("/seasons/2027")

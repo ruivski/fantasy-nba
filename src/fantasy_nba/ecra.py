@@ -5,6 +5,7 @@ from datetime import datetime
 from decimal import Decimal
 
 from fantasy_nba.liga import Confronto, Equipa, Jogador, JogadorDoPlantel, JogadorLivre
+from fantasy_nba.limite import ContagemDaEquipa
 from fantasy_nba.prova import Relatorio
 from fantasy_nba.regras import LUGARES, Regras
 
@@ -80,6 +81,34 @@ def descrever_prova(relatorio: Relatorio, confrontos: int, nomes: Mapping[int, s
     else:
         linhas.append("SEM PROVA: não havia nada para comparar.")
     return "\n".join(linhas)
+
+
+def descrever_limite(contagens: Sequence[ContagemDaEquipa], confronto: int, limite: int) -> str:
+    linhas = [
+        f"LIMITE DE JOGOS: confronto {confronto}, máximo de {limite}",
+        f"  {'':<24}{'até ontem':>10}{'hoje':>6}{'total':>7}",
+    ]
+    for contagem in contagens:
+        texto = (
+            f"  {contagem.equipa.nome:<24}{contagem.usados:>10}{contagem.hoje:>6}"
+            f"{contagem.previstos:>7}  {_situacao(contagem)}"
+        )
+        linhas.append(texto.rstrip())
+    linhas.append("Hoje: titulares com jogo, sem os dados como fora. O cinco ainda pode mudar.")
+    return "\n".join(linhas)
+
+
+def _situacao(contagem: ContagemDaEquipa) -> str:
+    notas = []
+    if contagem.ja_atingido:
+        notas.append("limite já atingido, hoje não conta nada")
+    elif contagem.a_mais:
+        notas.append(f"PASSA POR {contagem.a_mais}")
+    elif contagem.previstos == contagem.limite:
+        notas.append("chega ao limite hoje")
+    if contagem.fora:
+        notas.append(f"{contagem.fora} fora")
+    return ", ".join(notas)
 
 
 def descrever_leitura(dia: int, momento: datetime) -> str:

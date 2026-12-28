@@ -14,7 +14,7 @@ TEMPO_LIMITE = (5, 20)  # segundos: para ligar, para receber dados
 
 def ler_liga(config: Configuracao, vistas: Sequence[str]) -> dict[str, object]:
     """Pede à ESPN as partes da liga indicadas em `vistas`."""
-    dados = _pedir(config, {"view": list(vistas)}, {})
+    dados = _pedir_a_liga(config, {"view": list(vistas)})
     _confirmar_liga(config, dados)
     return dados
 
@@ -22,7 +22,7 @@ def ler_liga(config: Configuracao, vistas: Sequence[str]) -> dict[str, object]:
 def ler_planteis_do_dia(config: Configuracao, confronto: int, dia: int) -> dict[str, object]:
     """Pede o plantel de todas as equipas num dia passado, com o lugar que cada um ocupava."""
     filtro = {"schedule": {"filterMatchupPeriodIds": {"value": [confronto]}}}
-    dados = _pedir(
+    dados = _pedir_a_liga(
         config,
         {"view": ["mMatchupScore", "mScoreboard"], "scoringPeriodId": dia},
         {"x-fantasy-filter": json.dumps(filtro)},
@@ -42,11 +42,16 @@ def ler_livres(config: Configuracao, dia: int, quantos: int) -> dict[str, object
             "sortPercOwned": {"sortPriority": 1, "sortAsc": False},
         }
     }
-    return _pedir(
+    return _pedir_a_liga(
         config,
         {"view": "kona_player_info", "scoringPeriodId": dia},
         {"x-fantasy-filter": json.dumps(filtro)},
     )
+
+
+def ler_calendario(epoca: int) -> dict[str, object]:
+    """Pede o calendário da NBA. É público, por isso não enviamos os cookies."""
+    return _pedir(f"{URL_BASE}/seasons/{epoca}", {"view": "proTeamSchedules_wl"}, {}, {})
 
 
 def _confirmar_liga(config: Configuracao, dados: dict[str, object]) -> None:
@@ -54,18 +59,31 @@ def _confirmar_liga(config: Configuracao, dados: dict[str, object]) -> None:
         raise ErroResposta("a ESPN devolveu outra liga ou outra época")
 
 
-def _pedir(
+def _pedir_a_liga(
     config: Configuracao,
     parametros: Mapping[str, str | int | list[str]],
-    cabecalhos: dict[str, str],
+    cabecalhos: Mapping[str, str] | None = None,
 ) -> dict[str, object]:
-    url = f"{URL_BASE}/seasons/{config.epoca}/segments/0/leagues/{config.id_liga}"
+    return _pedir(
+        f"{URL_BASE}/seasons/{config.epoca}/segments/0/leagues/{config.id_liga}",
+        parametros,
+        cabecalhos or {},
+        {"espn_s2": config.espn_s2, "SWID": config.swid},
+    )
+
+
+def _pedir(
+    url: str,
+    parametros: Mapping[str, str | int | list[str]],
+    cabecalhos: Mapping[str, str],
+    cookies: Mapping[str, str],
+) -> dict[str, object]:
     try:
         resposta = requests.get(
             url,
             params=dict(parametros),
-            headers=cabecalhos,
-            cookies={"espn_s2": config.espn_s2, "SWID": config.swid},
+            headers=dict(cabecalhos),
+            cookies=dict(cookies),
             timeout=TEMPO_LIMITE,
             # Um redirecionamento podia levar os cookies para outro endereço.
             allow_redirects=False,
