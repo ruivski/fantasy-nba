@@ -102,3 +102,14 @@ def test_mensagem_quando_ninguem_passa(
 
     assert main(["mensagem"]) == 0
     assert capsys.readouterr().out == "Hoje ninguém passa o limite. Não há nada para enviar.\n"
+
+
+def test_plano_mostra_os_melhores_jogos_que_faltam(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _preparar_limite(monkeypatch, tmp_path, usados=22)
+
+    assert main(["plano"]) == 0
+    ecra = capsys.readouterr().out
+    assert "de 12 por usar" in ecra
+    assert "Domingo 27/12" in ecra

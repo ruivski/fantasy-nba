@@ -101,3 +101,14 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Alternativa:** contar só quem está dado como apto.
 - **Motivo:** é melhor avisar a mais do que deixar passar. Só quem está dado como fora não conta.
 - **Repetido nos 9 confrontos fechados:** 12 avisos. Apanhou as 8 vezes em que uma equipa passou mesmo o limite e deu 4 avisos a mais. Aqui contaram todos os titulares com jogo, porque o estado de lesão desses dias não se recupera, e usou-se o cinco final de cada dia. Com o cinco lido horas antes, pode falhar mais.
+
+## 2026-12-28: escolher os melhores jogos indo sempre ao melhor que ainda cabe
+- **Alternativa:** uma biblioteca de otimização, ou experimentar todas as combinações.
+- **Motivo:** aqui o método simples dá sempre o ótimo, porque aceitar um jogo bom nunca obriga a perder mais do que um pior (os conjuntos que cabem formam um matroide). Não precisa de biblioteca nova.
+- **Verificado:** igual a experimentar todas as combinações em 100 casos sorteados.
+
+## 2026-12-28: a primeira previsão é a média da época
+- **Alternativa:** um modelo com forma recente, minutos e adversário. Fica para a fase 2, e tem de ganhar a esta.
+- **Lesões:** quem está fora vale 0 até mudar de estado, porque não lemos a data de regresso. Quem está em dúvida vale metade no jogo de hoje. Este 0,5 é um palpite, por medir.
+- **Repetido nos 9 confrontos fechados:** a minha equipa fazia 10 188 pontos em vez de 10 096 (+10 por semana). Nas 6 equipas juntas, +14 por equipa e semana, mas em duas delas ficava pior.
+- **Cuidado com este número:** a repetição já sabia quem jogou em cada dia, por isso é otimista.

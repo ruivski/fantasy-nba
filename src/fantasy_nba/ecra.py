@@ -1,14 +1,16 @@
 """Transforma os dados em texto para o terminal. Sem rede nem datas escondidas."""
 
-from collections.abc import Mapping, Sequence
-from datetime import datetime
+from collections.abc import Callable, Mapping, Sequence
+from datetime import date, datetime
 from decimal import Decimal
 
 from fantasy_nba.liga import Confronto, Equipa, Jogador, JogadorDoPlantel, JogadorLivre
 from fantasy_nba.limite import ContagemDaEquipa
+from fantasy_nba.melhores import JogoEscolhido, JogoPossivel
 from fantasy_nba.prova import Relatorio
 from fantasy_nba.regras import LUGARES, Regras
 
+DIAS_DA_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
 ESTADOS = {
     "ACTIVE": "",
     "OUT": "fora",
@@ -115,6 +117,32 @@ def escrever_mensagem_do_limite(
     linhas.append(
         f"Visto às {momento:%H:%M}, a contar com quem está em dúvida. O cinco ainda pode mudar."
     )
+    return "\n".join(linhas)
+
+
+def descrever_plano(
+    escolhidos: Sequence[JogoEscolhido],
+    de_fora: Sequence[JogoPossivel],
+    data_do_dia: Callable[[int], date],
+    por_usar: int,
+) -> str:
+    total = sum((escolhido.jogo.pontos for escolhido in escolhidos), Decimal(0))
+    linhas = [
+        f"MELHORES JOGOS ATÉ AO FIM DA SEMANA: {len(escolhidos)} de {por_usar} por usar, "
+        f"{total:.0f} pontos esperados"
+    ]
+    for dia in sorted({e.jogo.dia for e in escolhidos} | {jogo.dia for jogo in de_fora}):
+        data = data_do_dia(dia)
+        linhas.append(f"{DIAS_DA_SEMANA[data.weekday()]} {data:%d/%m}")
+        linhas += [
+            f"  {e.lugar:<5}{e.jogo.nome:<26}{e.jogo.pontos:5.1f}"
+            for e in escolhidos
+            if e.jogo.dia == dia
+        ]
+        fora = [f"{jogo.nome} ({jogo.pontos:.1f})" for jogo in de_fora if jogo.dia == dia]
+        if fora:
+            linhas.append(f"  fica de fora: {', '.join(fora)}")
+    linhas.append("Datas dos Estados Unidos: os jogos da noite são de madrugada em Portugal.")
     return "\n".join(linhas)
 
 
