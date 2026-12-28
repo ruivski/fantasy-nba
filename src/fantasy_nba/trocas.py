@@ -11,6 +11,7 @@ from decimal import Decimal
 from fantasy_nba.calendario import Calendario
 from fantasy_nba.liga import Jogador, JogadorDoPlantel, JogadorLivre
 from fantasy_nba.melhores import JogoPossivel, escolher_melhores
+from fantasy_nba.papel import Papeis
 from fantasy_nba.previsao import prever_jogos
 
 
@@ -32,6 +33,7 @@ class Situacao:
     por_usar: int  # jogos que faltam até ao limite
     lugares: Mapping[str, int]
     maximo_postes: int
+    papeis: Papeis
 
 
 def procurar_trocas(
@@ -90,7 +92,9 @@ def _respeita_os_postes(situacao: Situacao, entra: Jogador, saida: JogadorDoPlan
 
 
 def _prever(situacao: Situacao, jogadores: Sequence[Jogador]) -> list[JogoPossivel]:
-    return prever_jogos(jogadores, situacao.calendario, situacao.dias, situacao.hoje)
+    return prever_jogos(
+        jogadores, situacao.calendario, situacao.dias, situacao.hoje, situacao.papeis
+    )
 
 
 def _pontos(

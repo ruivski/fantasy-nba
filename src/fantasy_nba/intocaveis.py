@@ -2,14 +2,17 @@
 
 import unicodedata
 from collections.abc import Collection, Mapping, Sequence
+from datetime import date, timedelta
 from decimal import Decimal
 
 from fantasy_nba.configuracao import ErroConfiguracao
+from fantasy_nba.historico import Historico
 from fantasy_nba.liga import Jogador, JogadorDoPlantel
 
 # Quanto tem de cair a média dos últimos 30 dias para um intocável o deixar de ser.
 # Com 0,80 nunca aconteceu na liga até ao dia 69; com 0,85 aconteceu a 5 jogadores.
 QUEDA_GRAVE = Decimal("0.85")
+LESAO_LONGA = timedelta(days=30)
 JOGOS_PARA_CONTAR = 8  # com menos jogos, uma má fase pode ser só azar
 
 
@@ -31,7 +34,11 @@ def interpretar_intocaveis(texto: str, plantel: Sequence[Jogador]) -> frozenset[
 
 
 def procurar_excecoes(
-    plantel: Sequence[JogadorDoPlantel], intocaveis: Collection[int], lugares: Mapping[str, int]
+    plantel: Sequence[JogadorDoPlantel],
+    intocaveis: Collection[int],
+    lugares: Mapping[str, int],
+    historicos: Mapping[int, Historico],
+    hoje: date,
 ) -> dict[int, str]:
     """Intocáveis que hoje se podem largar, com o motivo."""
     no_ir = sum(membro.lugar == "IR" for membro in plantel)
@@ -41,15 +48,26 @@ def procurar_excecoes(
         jogador = membro.jogador
         if jogador.id not in intocaveis or membro.lugar == "IR":
             continue
-        # A ESPN não diz quando um lesionado volta. Só sabemos há quanto tempo não joga.
-        if jogador.estado == "OUT" and jogador.jogos_30_dias == 0 and ir_cheio:
-            excecoes[jogador.id] = "fora há 30 dias ou mais e o IR está cheio"
+        historico = historicos.get(jogador.id)
+        if ir_cheio and historico and _lesao_longa(historico, hoje):
+            volta = "só volta na próxima época"
+            if historico.regresso and not historico.fora_da_epoca:
+                volta = f"só deve voltar a {historico.regresso:%d/%m}"
+            excecoes[jogador.id] = f"{volta} e o IR está cheio"
         elif _em_ma_forma(jogador):
             excecoes[jogador.id] = (
                 f"média de {jogador.media_30_dias:.1f} nos últimos 30 dias, "
                 f"contra {jogador.media:.1f} na época"
             )
     return excecoes
+
+
+def _lesao_longa(historico: Historico, hoje: date) -> bool:
+    if historico.estado != "OUT":
+        return False
+    if historico.fora_da_epoca:
+        return True
+    return historico.regresso is not None and historico.regresso - hoje >= LESAO_LONGA
 
 
 def _em_ma_forma(jogador: Jogador) -> bool:

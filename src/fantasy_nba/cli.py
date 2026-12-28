@@ -30,7 +30,14 @@ from fantasy_nba.ecra import (
     escrever_mensagem_do_limite,
 )
 from fantasy_nba.erros import ErroESPN, ErroResposta
-from fantasy_nba.espn import ler_calendario, ler_liga, ler_livres, ler_planteis_do_dia
+from fantasy_nba.espn import (
+    ler_calendario,
+    ler_historicos,
+    ler_liga,
+    ler_livres,
+    ler_planteis_do_dia,
+)
+from fantasy_nba.historico import Historico, interpretar_historicos
 from fantasy_nba.intocaveis import interpretar_intocaveis, procurar_excecoes
 from fantasy_nba.liga import (
     encontrar_minha_equipa,
@@ -48,6 +55,7 @@ from fantasy_nba.limite import (
     interpretar_jogos_usados,
 )
 from fantasy_nba.melhores import escolher_melhores
+from fantasy_nba.papel import Papeis
 from fantasy_nba.previsao import prever_jogos
 from fantasy_nba.prova import (
     dias_por_confronto,
@@ -62,6 +70,8 @@ from fantasy_nba.trocas import Situacao, procurar_trocas
 LIVRES_A_PEDIR = 100
 LIVRES_A_MOSTRAR = 15
 PEDIDOS_EM_PARALELO = 4
+JOGADORES_COM_HISTORICO = 350  # apanha quase todos os que jogam 20 minutos ou mais
+JOGADORES_POR_PEDIDO = 50
 OUTRAS_TROCAS = 3
 INTOCAVEIS = Path("intocaveis.txt")
 SUGESTOES = Path("dados/sugestoes.jsonl")
@@ -206,12 +216,27 @@ def _mostrar_mensagem(config: Configuracao) -> int:
     return 0
 
 
+def _ler_papeis(config: Configuracao, semana: _Semana) -> Papeis:
+    blocos = range(0, JOGADORES_COM_HISTORICO, JOGADORES_POR_PEDIDO)
+    with ThreadPoolExecutor(PEDIDOS_EM_PARALELO) as grupo:
+        respostas = list(
+            grupo.map(
+                lambda desde: ler_historicos(config.epoca, desde, JOGADORES_POR_PEDIDO), blocos
+            )
+        )
+    historicos: dict[int, Historico] = {}
+    for resposta in respostas:
+        historicos |= interpretar_historicos(resposta, config.epoca, semana.regras.pontos)
+    return Papeis(historicos, semana.calendario, semana.dia)
+
+
 def _mostrar_plano(config: Configuracao) -> int:
     semana = _ler_semana(config)
     minha = next(c for c in semana.contagens if c.equipa.id == semana.minha_equipa)
     # Quem está no IR não pode jogar sem sair de lá primeiro.
     jogadores = [m.jogador for m in minha.equipa.plantel if m.lugar != "IR"]
-    jogos = prever_jogos(jogadores, semana.calendario, semana.dias, semana.dia)
+    papeis = _ler_papeis(config, semana)
+    jogos = prever_jogos(jogadores, semana.calendario, semana.dias, semana.dia, papeis)
     por_usar = max(0, semana.limite - minha.usados)
     escolhidos = escolher_melhores(jogos, semana.regras.lugares, por_usar)
     usados = {escolhido.jogo for escolhido in escolhidos}
@@ -230,6 +255,7 @@ def _mostrar_troca(config: Configuracao) -> int:
     plantel = minha.equipa.plantel
     intocaveis = interpretar_intocaveis(texto, [membro.jogador for membro in plantel])
     livres = interpretar_livres(ler_livres(config, semana.dia, LIVRES_A_PEDIR), config.epoca)
+    papeis = _ler_papeis(config, semana)
     situacao = Situacao(
         plantel=plantel,
         calendario=semana.calendario,
@@ -238,10 +264,14 @@ def _mostrar_troca(config: Configuracao) -> int:
         por_usar=max(0, semana.limite - minha.usados),
         lugares=semana.regras.lugares,
         maximo_postes=semana.regras.maximo_postes,
+        papeis=papeis,
     )
-    excecoes = procurar_excecoes(plantel, intocaveis, semana.regras.lugares)
+    historicos = {m.jogador.id: h for m in plantel if (h := papeis.historico(m.jogador.id))}
+    excecoes = procurar_excecoes(
+        plantel, intocaveis, semana.regras.lugares, historicos, semana.calendario.data(semana.dia)
+    )
     trocas = procurar_trocas(situacao, livres, intocaveis - excecoes.keys())
-    print(descrever_trocas(trocas, semana.calendario.data, OUTRAS_TROCAS, excecoes))
+    print(descrever_trocas(trocas, semana.calendario.data, OUTRAS_TROCAS, excecoes, papeis))
     print("\n" + descrever_leitura(semana.dia, semana.momento))
     melhor = trocas[0] if trocas else None
     guardar_sugestao(SUGESTOES, config.epoca, semana.confronto, semana.dia, melhor, semana.momento)

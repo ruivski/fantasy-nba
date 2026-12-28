@@ -9,6 +9,7 @@ import pytest
 from fantasy_nba.calendario import Calendario
 from fantasy_nba.liga import Jogador
 from fantasy_nba.melhores import JogoPossivel, escolher_melhores
+from fantasy_nba.papel import Papeis
 from fantasy_nba.previsao import prever_jogos
 
 
@@ -120,7 +121,9 @@ def test_pontos_esperados(estado: str, media: int | None, pontos: list[int]) -> 
     )
 
     # O dia 1 já passou, no dia 3 não há jogo e o dia 5 fica fora da semana.
-    jogos = prever_jogos([jogador], calendario, [1, 2, 3, 4], hoje=2)
+    jogos = prever_jogos(
+        [jogador], calendario, [1, 2, 3, 4], hoje=2, papeis=Papeis({}, calendario, 2)
+    )
 
     assert [jogo.dia for jogo in jogos] == [2, 4]
     assert [jogo.pontos for jogo in jogos] == pontos

@@ -81,6 +81,9 @@ def _preparar_limite(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, usados: in
     )
     monkeypatch.setattr(cli, "ler_liga", lambda *_: liga)
     monkeypatch.setattr(cli, "ler_calendario", lambda _: {"settings": {"proTeams": equipas}})
+    # Um jogador que ninguém tem: os outros ficam com a média da época.
+    desconhecido = {"id": 1, "fullName": "Ninguém", "proTeamId": 0, "stats": []}
+    monkeypatch.setattr(cli, "ler_historicos", lambda *_: {"players": [{"player": desconhecido}]})
 
 
 def test_limite_e_mensagem_quando_alguem_passa(

@@ -9,8 +9,10 @@ import pytest
 from fantasy_nba.calendario import Calendario
 from fantasy_nba.configuracao import ErroConfiguracao
 from fantasy_nba.ecra import descrever_trocas
+from fantasy_nba.historico import Historico
 from fantasy_nba.intocaveis import interpretar_intocaveis, procurar_excecoes
 from fantasy_nba.liga import Jogador, JogadorDoPlantel, JogadorLivre
+from fantasy_nba.papel import Papeis
 from fantasy_nba.registo import guardar_sugestao
 from fantasy_nba.trocas import Situacao, Troca, procurar_trocas
 
@@ -18,6 +20,10 @@ from fantasy_nba.trocas import Situacao, Troca, procurar_trocas
 CALENDARIO = Calendario(
     date(2026, 12, 28), 3, {1: frozenset({1}), 2: frozenset({1}), 3: frozenset({1, 2})}
 )
+
+
+# Sem histórico, a previsão é a média da época.
+SEM_PAPEIS = Papeis({}, CALENDARIO, 1)
 
 
 def _jogador(numero: int, media: int, equipa_nba: int = 1, poste: bool = False) -> Jogador:
@@ -50,6 +56,7 @@ def _situacao(*plantel: JogadorDoPlantel, por_usar: int = 34, postes: int = 4) -
         por_usar=por_usar,
         lugares={"UTIL": len([m for m in plantel if m.lugar != "IR"]), "IR": 1},
         maximo_postes=postes,
+        papeis=SEM_PAPEIS,
     )
 
 
@@ -117,20 +124,24 @@ def test_com_uma_vaga_nao_e_preciso_largar_ninguem() -> None:
     trocas = procurar_trocas(situacao, [_livre(_jogador(9, 10))], intocaveis=set())
 
     assert _pares(trocas) == [(9, None, Decimal(30))]
-    assert "ninguém, tens uma vaga" in descrever_trocas(trocas, CALENDARIO.data, 3, {})
+    assert "ninguém, tens uma vaga" in descrever_trocas(trocas, CALENDARIO.data, 3, {}, SEM_PAPEIS)
 
 
 def test_ecra_avisa_quando_quem_sai_tem_melhor_media() -> None:
     situacao = _situacao(_meu(_jogador(2, 30, equipa_nba=2)))
 
     texto = descrever_trocas(
-        procurar_trocas(situacao, [_livre(_jogador(9, 20))], set()), CALENDARIO.data, 3, {}
+        procurar_trocas(situacao, [_livre(_jogador(9, 20))], set()),
+        CALENDARIO.data,
+        3,
+        {},
+        SEM_PAPEIS,
     )
 
     assert "+30.0 pontos" in texto
     assert "segunda 28/12, terça 29/12, quarta 30/12" in texto
     assert "quem sai tem melhor média" in texto
-    assert "Fica como estás" in descrever_trocas([], CALENDARIO.data, 3, {})
+    assert "Fica como estás" in descrever_trocas([], CALENDARIO.data, 3, {}, SEM_PAPEIS)
 
 
 def test_intocaveis_aceita_comentarios_e_nomes_sem_acentos() -> None:
@@ -176,6 +187,7 @@ def _protegido(
 
 
 NO_IR = _meu(_jogador(2, 40), "IR")
+HOJE = date(2026, 12, 28)
 
 
 @pytest.mark.parametrize(
@@ -184,23 +196,36 @@ NO_IR = _meu(_jogador(2, 40), "IR")
         (_protegido(40, 8, 33), "média de 33.0"),
         (_protegido(40, 8, 34), None),  # a queda não passa de 15%
         (_protegido(40, 7, 10), None),  # poucos jogos: pode ser azar
-        (_protegido(40, 0, None, "OUT"), "IR está cheio"),
-        (_protegido(40, 1, 40, "OUT"), None),  # lesão recente
-        (_protegido(40, None, None, "OUT"), None),  # a ESPN não disse: fica protegido
-        (_protegido(40, 0, None), None),  # já não está dado como fora
+        (_protegido(40, None, None), None),  # a ESPN não disse: fica protegido
     ],
 )
-def test_quando_um_intocavel_deixa_de_o_ser(membro: JogadorDoPlantel, motivo: str | None) -> None:
-    excecoes = procurar_excecoes([membro, NO_IR], {1, 2}, {"UTIL": 1, "IR": 1})
+def test_ma_forma_prolongada_tira_a_protecao(membro: JogadorDoPlantel, motivo: str | None) -> None:
+    excecoes = procurar_excecoes([membro, NO_IR], {1, 2}, {"UTIL": 1, "IR": 1}, {}, HOJE)
 
     assert list(excecoes) == ([1] if motivo else [])
     assert (motivo or "") in excecoes.get(1, "")
 
 
-def test_lesionado_continua_protegido_se_houver_lugar_no_ir() -> None:
+@pytest.mark.parametrize(
+    ("regresso", "fora_da_epoca", "motivo"),
+    [
+        (date(2027, 1, 27), False, "só deve voltar a 27/01"),
+        (date(2027, 1, 26), False, None),  # menos de 30 dias
+        (None, False, None),  # sem data, fica protegido
+        (date(2027, 10, 1), True, "próxima época"),
+    ],
+)
+def test_lesao_longa_so_tira_a_protecao_com_o_ir_cheio(
+    regresso: date | None, fora_da_epoca: bool, motivo: str | None
+) -> None:
     lesionado = _protegido(40, 0, None, "OUT")
+    historicos = {1: Historico(1, "Jogador 1", 1, "OUT", regresso, fora_da_epoca, ())}
+    lugares = {"UTIL": 1, "IR": 1}
 
-    assert procurar_excecoes([lesionado], {1}, {"UTIL": 1, "IR": 1}) == {}
+    cheio = procurar_excecoes([lesionado, NO_IR], {1}, lugares, historicos, HOJE)
+    assert (motivo or "") in cheio.get(1, "")
+    assert bool(cheio) == bool(motivo)
+    assert procurar_excecoes([lesionado], {1}, lugares, historicos, HOJE) == {}
 
 
 def test_ecra_explica_porque_larga_um_intocavel_e_avisa_da_forma() -> None:
@@ -208,7 +233,7 @@ def test_ecra_explica_porque_larga_um_intocavel_e_avisa_da_forma() -> None:
     entra = replace(_jogador(9, 30), jogos_30_dias=9, media_30_dias=Decimal(12))
     troca = Troca(entra, sai, 1, Decimal(10), (1,))
 
-    texto = descrever_trocas([troca], CALENDARIO.data, 3, {1: "motivo"})
+    texto = descrever_trocas([troca], CALENDARIO.data, 3, {1: "motivo"}, SEM_PAPEIS)
 
     assert "Jogador 1 era intocável, mas motivo." in texto
     assert "quem sai está melhor nos últimos 30 dias" in texto

@@ -5,7 +5,13 @@ import requests
 
 from fantasy_nba.configuracao import Configuracao
 from fantasy_nba.erros import ErroAcesso, ErroESPN, ErroLigacao, ErroResposta
-from fantasy_nba.espn import ler_calendario, ler_liga, ler_livres, ler_planteis_do_dia
+from fantasy_nba.espn import (
+    ler_calendario,
+    ler_historicos,
+    ler_liga,
+    ler_livres,
+    ler_planteis_do_dia,
+)
 
 CONFIG = Configuracao(id_liga=987654, epoca=2027, espn_s2="s2-falso", swid="{swid-falso}")
 
@@ -99,3 +105,14 @@ def test_calendario_nao_envia_os_cookies(monkeypatch: pytest.MonkeyPatch) -> Non
 
     assert pedido["cookies"] == {}
     assert str(pedido["url"]).endswith("/seasons/2027")
+
+
+def test_historicos_sao_pedidos_sem_cookies_nem_a_nossa_liga(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pedido = _responder(monkeypatch, 200, '{"players": []}')
+
+    ler_historicos(2027, 50, 50)
+
+    assert pedido["cookies"] == {}
+    assert str(pedido["url"]).endswith("/seasons/2027/segments/0/leaguedefaults/1")

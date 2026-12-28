@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from fantasy_nba.liga import Jogador
+from fantasy_nba.previsao import VERSAO
 from fantasy_nba.trocas import Troca
 
 
@@ -33,6 +34,7 @@ def guardar_sugestao(
         **chave,
         "ganho_esperado": str(round(melhor.ganho, 2)) if melhor else None,
         "dias_no_cinco": list(melhor.dias_no_cinco) if melhor else [],
+        "previsao": VERSAO,
         "momento": momento.isoformat(timespec="seconds"),
     }
     caminho.parent.mkdir(exist_ok=True)

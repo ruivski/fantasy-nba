@@ -9,6 +9,7 @@ from fantasy_nba.configuracao import Configuracao
 from fantasy_nba.erros import ErroAcesso, ErroLigacao, ErroResposta
 
 URL_BASE = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/fba"
+DIAS_DA_EPOCA = 200  # chega para pedir todos os jogos
 TEMPO_LIMITE = (5, 20)  # segundos: para ligar, para receber dados
 
 
@@ -52,6 +53,27 @@ def ler_livres(config: Configuracao, dia: int, quantos: int) -> dict[str, object
 def ler_calendario(epoca: int) -> dict[str, object]:
     """Pede o calendário da NBA. É público, por isso não enviamos os cookies."""
     return _pedir(f"{URL_BASE}/seasons/{epoca}", {"view": "proTeamSchedules_wl"}, {}, {})
+
+
+def ler_historicos(epoca: int, desde: int, quantos: int) -> dict[str, object]:
+    """Pede um bloco de jogadores da NBA, do mais usado para o menos, com os jogos da época.
+
+    Também é público: usa as definições gerais da ESPN e não a nossa liga.
+    """
+    filtro = {
+        "players": {
+            "limit": quantos,
+            "offset": desde,
+            "sortPercOwned": {"sortPriority": 1, "sortAsc": False},
+            "filterStatsForTopScoringPeriodIds": {"value": DIAS_DA_EPOCA, "additionalValue": []},
+        }
+    }
+    return _pedir(
+        f"{URL_BASE}/seasons/{epoca}/segments/0/leaguedefaults/1",
+        {"view": "kona_playercard"},
+        {"x-fantasy-filter": json.dumps(filtro)},
+        {},
+    )
 
 
 def _confirmar_liga(config: Configuracao, dados: dict[str, object]) -> None:

@@ -7,6 +7,7 @@ from decimal import Decimal
 from fantasy_nba.liga import Confronto, Equipa, Jogador, JogadorDoPlantel, JogadorLivre
 from fantasy_nba.limite import ContagemDaEquipa
 from fantasy_nba.melhores import JogoEscolhido, JogoPossivel
+from fantasy_nba.papel import JOGOS_RECENTES, Papeis
 from fantasy_nba.prova import Relatorio
 from fantasy_nba.regras import LUGARES, Regras
 from fantasy_nba.trocas import Troca
@@ -152,6 +153,7 @@ def descrever_trocas(
     data_do_dia: Callable[[int], date],
     outras: int,
     excecoes: Mapping[int, str],
+    papeis: Papeis,
 ) -> str:
     if not trocas:
         return "TROCA DO DIA: nenhuma dá mais pontos esta semana. Fica como estás."
@@ -160,7 +162,9 @@ def descrever_trocas(
     linhas = [
         f"TROCA DO DIA: +{melhor.ganho:.1f} pontos esperados até ao fim da semana",
         f"  entra  {_com_media(entra)}",
+        *_descrever_papel(entra, papeis),
         f"  sai    {_com_media(sai) if sai else 'ninguém, tens uma vaga'}",
+        *(_descrever_papel(sai, papeis) if sai else []),
         "  no cinco: "
         + ", ".join(
             f"{DIAS_DA_SEMANA[data.weekday()].lower()} {data:%d/%m}"
@@ -178,6 +182,25 @@ def descrever_trocas(
             for troca in trocas[1 : outras + 1]
         ]
     return "\n".join(linhas)
+
+
+def _descrever_papel(jogador: Jogador, papeis: Papeis) -> list[str]:
+    linhas = []
+    papel = papeis.papel(jogador.id)
+    if papel is None:
+        linhas.append("fez poucos jogos: a previsão é só a média da época")
+    else:
+        linhas.append(
+            f"minutos: {papel.minutos_epoca:.0f} na época, {papel.minutos_recentes:.0f} nos "
+            f"últimos {JOGOS_RECENTES}; titular em {papel.titular_recentes} de {JOGOS_RECENTES}"
+        )
+        for colega in papel.colegas_fora:
+            volta = f"volta prevista {colega.regresso:%d/%m}" if colega.regresso else "sem data"
+            linhas.append(f"tem jogado sem {colega.nome} ({volta})")
+    historico = papeis.historico(jogador.id)
+    if historico and historico.regresso and jogador.estado != "ACTIVE":
+        linhas.append(f"lesionado, volta prevista {historico.regresso:%d/%m}")
+    return [f"           {linha}" for linha in linhas]
 
 
 def _avisos(entra: Jogador, sai: Jogador, excecoes: Mapping[int, str]) -> list[str]:
