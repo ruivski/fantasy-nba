@@ -5,7 +5,7 @@ import requests
 
 from fantasy_nba.configuracao import Configuracao
 from fantasy_nba.erros import ErroAcesso, ErroESPN, ErroLigacao, ErroResposta
-from fantasy_nba.espn import ler_liga
+from fantasy_nba.espn import ler_liga, ler_livres
 
 CONFIG = Configuracao(id_liga=987654, epoca=2027, espn_s2="s2-falso", swid="{swid-falso}")
 
@@ -69,3 +69,15 @@ def test_falha_de_rede_nao_mostra_dados_privados(
         ler_liga(CONFIG, ["mSettings"])
     assert "987654" not in str(erro.value)
     assert "falso" not in str(erro.value)
+
+
+def test_livres_pede_so_jogadores_sem_equipa(monkeypatch: pytest.MonkeyPatch) -> None:
+    pedido = _responder(monkeypatch, 200, '{"players": []}')
+
+    assert ler_livres(CONFIG, dia=69, quantos=100) == {"players": []}
+    cabecalhos = pedido["headers"]
+    assert isinstance(cabecalhos, dict)
+    filtro = json.loads(cabecalhos["x-fantasy-filter"])["players"]
+    assert filtro["filterStatus"] == {"value": ["FREEAGENT", "WAIVERS"]}
+    assert filtro["limit"] == 100
+    assert pedido["params"] == {"view": "kona_player_info", "scoringPeriodId": 69}

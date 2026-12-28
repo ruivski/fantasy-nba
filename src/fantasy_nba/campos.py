@@ -60,3 +60,8 @@ def ler_decimal(dados: object, *caminho: str) -> Decimal:
     if isinstance(valor, bool) or not isinstance(valor, int | float):
         raise _tipo_errado(caminho, "um número")
     return Decimal(str(valor))
+
+
+def tem_valor(dados: object, nome: str) -> bool:
+    """Para os poucos campos que a ESPN omite, ou envia a null, em situações normais."""
+    return isinstance(dados, dict) and dados.get(nome) is not None

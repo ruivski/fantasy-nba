@@ -1,0 +1,954 @@
+{
+ "scoringPeriodId": 69,
+ "status": {
+  "currentMatchupPeriod": 10
+ },
+ "teams": [
+  {
+   "id": 2,
+   "name": "Equipa 2",
+   "owners": [
+    "{dono-2}"
+   ],
+   "roster": {
+    "entries": [
+     {
+      "lineupSlotId": 4,
+      "playerPoolEntry": {
+       "player": {
+        "id": 3112335,
+        "fullName": "Nikola Jokic",
+        "eligibleSlots": [
+         4,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 30.0
+          },
+          "appliedAverage": 53.565000000000005
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4431678,
+        "fullName": "Tyrese Maxey",
+        "eligibleSlots": [
+         0,
+         1,
+         5,
+         7,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 31.0
+          },
+          "appliedAverage": 36.851612903225806
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 3,
+      "playerPoolEntry": {
+       "player": {
+        "id": 5041939,
+        "fullName": "Cooper Flagg",
+        "eligibleSlots": [
+         2,
+         3,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 29.0
+          },
+          "appliedAverage": 52.08275862068966
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 13,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4432573,
+        "fullName": "Paolo Banchero",
+        "eligibleSlots": [
+         2,
+         3,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "OUT",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 2.0
+          },
+          "appliedAverage": 43.325
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 5,
+      "playerPoolEntry": {
+       "player": {
+        "id": 3936299,
+        "fullName": "Jamal Murray",
+        "eligibleSlots": [
+         0,
+         5,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 29.0
+          },
+          "appliedAverage": 42.998275862068965
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 6,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4432158,
+        "fullName": "Evan Mobley",
+        "eligibleSlots": [
+         3,
+         4,
+         6,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 21.0
+          },
+          "appliedAverage": 32.97142857142857
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 0,
+      "playerPoolEntry": {
+       "player": {
+        "id": 3975,
+        "fullName": "Stephen Curry",
+        "eligibleSlots": [
+         0,
+         5,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 19.0
+          },
+          "appliedAverage": 40.56315789473685
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4433627,
+        "fullName": "Keyonte George",
+        "eligibleSlots": [
+         0,
+         1,
+         5,
+         7,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 32.0
+          },
+          "appliedAverage": 34.071875
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4433136,
+        "fullName": "Walker Kessler",
+        "eligibleSlots": [
+         4,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 31.0
+          },
+          "appliedAverage": 35.60645161290322
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 5124612,
+        "fullName": "VJ Edgecombe",
+        "eligibleSlots": [
+         1,
+         5,
+         7,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 31.0
+          },
+          "appliedAverage": 29.429032258064513
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 5142718,
+        "fullName": "AJ Dybantsa",
+        "eligibleSlots": [
+         2,
+         6,
+         7,
+         8,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 29.0
+          },
+          "appliedAverage": 29.398275862068964
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 11,
+      "playerPoolEntry": {
+       "player": {
+        "id": 5142620,
+        "fullName": "Darius Acuff Jr.",
+        "eligibleSlots": [
+         0,
+         5,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 30.0
+          },
+          "appliedAverage": 36.315000000000005
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 5144091,
+        "fullName": "Jeremiah Fears",
+        "eligibleSlots": [
+         0,
+         1,
+         5,
+         7,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 33.0
+          },
+          "appliedAverage": 28.065151515151513
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 11,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4279888,
+        "fullName": "Ja Morant",
+        "eligibleSlots": [
+         0,
+         5,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 16.0
+          },
+          "appliedAverage": 31.231250000000003
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": 1,
+   "name": "Equipa 1",
+   "owners": [
+    "{dono-1}"
+   ],
+   "roster": {
+    "entries": [
+     {
+      "lineupSlotId": 11,
+      "playerPoolEntry": {
+       "player": {
+        "id": 3945274,
+        "fullName": "Luka Doncic",
+        "eligibleSlots": [
+         0,
+         5,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "OUT",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 25.0
+          },
+          "appliedAverage": 54.434
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 6,
+      "playerPoolEntry": {
+       "player": {
+        "id": 3155942,
+        "fullName": "Domantas Sabonis",
+        "eligibleSlots": [
+         3,
+         4,
+         6,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 29.0
+          },
+          "appliedAverage": 36.88103448275862
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4433134,
+        "fullName": "Scottie Barnes",
+        "eligibleSlots": [
+         1,
+         2,
+         5,
+         6,
+         7,
+         8,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "OUT",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 20.0
+          },
+          "appliedAverage": 46.18
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4396993,
+        "fullName": "Tyrese Haliburton",
+        "eligibleSlots": [
+         0,
+         1,
+         5,
+         7,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "OUT",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 8.0
+          },
+          "appliedAverage": 39.05625
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 3,
+      "playerPoolEntry": {
+       "player": {
+        "id": 6583,
+        "fullName": "Anthony Davis",
+        "eligibleSlots": [
+         3,
+         4,
+         6,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 27.0
+          },
+          "appliedAverage": 44.57592592592592
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4396907,
+        "fullName": "Darius Garland",
+        "eligibleSlots": [
+         0,
+         5,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "OUT",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 28.0
+          },
+          "appliedAverage": 30.280357142857145
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4395628,
+        "fullName": "Zion Williamson",
+        "eligibleSlots": [
+         3,
+         4,
+         6,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 29.0
+          },
+          "appliedAverage": 36.02758620689655
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 1,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4869342,
+        "fullName": "Dyson Daniels",
+        "eligibleSlots": [
+         0,
+         1,
+         5,
+         7,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 31.0
+          },
+          "appliedAverage": 34.846774193548384
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 11,
+      "playerPoolEntry": {
+       "player": {
+        "id": 3059318,
+        "fullName": "Joel Embiid",
+        "eligibleSlots": [
+         4,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 22.0
+          },
+          "appliedAverage": 37.63863636363636
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 13,
+      "playerPoolEntry": {
+       "player": {
+        "id": 5041935,
+        "fullName": "Cameron Boozer",
+        "eligibleSlots": [
+         3,
+         6,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 20.0
+          },
+          "appliedAverage": 32.985
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 3913176,
+        "fullName": "Brandon Ingram",
+        "eligibleSlots": [
+         2,
+         3,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "OUT",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 14.0
+          },
+          "appliedAverage": 25.314285714285713
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 0,
+      "playerPoolEntry": {
+       "player": {
+        "id": 4433083,
+        "fullName": "Cam Spencer",
+        "eligibleSlots": [
+         0,
+         1,
+         5,
+         7,
+         8,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 34.0
+          },
+          "appliedAverage": 30.708823529411763
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 4,
+      "playerPoolEntry": {
+       "player": {
+        "id": 5174983,
+        "fullName": "Aday Mara",
+        "eligibleSlots": [
+         4,
+         9,
+         10,
+         11,
+         12,
+         13,
+         15
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 27.0
+          },
+          "appliedAverage": 29.168518518518518
+         }
+        ]
+       }
+      }
+     },
+     {
+      "lineupSlotId": 12,
+      "playerPoolEntry": {
+       "player": {
+        "id": 5093267,
+        "fullName": "Collin Murray-Boyles",
+        "eligibleSlots": [
+         3,
+         6,
+         8,
+         9,
+         10,
+         11,
+         12,
+         13
+        ],
+        "injuryStatus": "ACTIVE",
+        "stats": [
+         {
+          "id": "002027",
+          "stats": {
+           "42": 25.0
+          },
+          "appliedAverage": 26.166
+         }
+        ]
+       }
+      }
+     }
+    ]
+   }
+  }
+ ],
+ "schedule": [
+  {
+   "matchupPeriodId": 5,
+   "home": {
+    "teamId": 2,
+    "totalPoints": 1379.35,
+    "cumulativeScore": {
+     "statBySlot": {
+      "15": {
+       "exceededOnScoringPeriod": 34,
+       "limitExceeded": true,
+       "statId": 42,
+       "value": 34.0
+      }
+     }
+    }
+   },
+   "away": {
+    "teamId": 1,
+    "totalPoints": 1280.15,
+    "cumulativeScore": {
+     "statBySlot": {
+      "15": {
+       "exceededOnScoringPeriod": 34,
+       "limitExceeded": true,
+       "statId": 42,
+       "value": 34.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "matchupPeriodId": 10,
+   "home": {
+    "teamId": 1,
+    "totalPoints": 752.85,
+    "totalPointsLive": 926.1,
+    "cumulativeScore": {
+     "statBySlot": {
+      "15": {
+       "exceededOnScoringPeriod": 0,
+       "limitExceeded": false,
+       "statId": 42,
+       "value": 22.0
+      }
+     }
+    },
+    "cumulativeScoreLive": {
+     "statBySlot": {
+      "15": {
+       "exceededOnScoringPeriod": 0,
+       "limitExceeded": false,
+       "statId": 42,
+       "value": 28.0
+      }
+     }
+    }
+   },
+   "away": {
+    "teamId": 2,
+    "totalPoints": 945.8,
+    "totalPointsLive": 1197.5,
+    "cumulativeScore": {
+     "statBySlot": {
+      "15": {
+       "exceededOnScoringPeriod": 0,
+       "limitExceeded": false,
+       "statId": 42,
+       "value": 23.0
+      }
+     }
+    },
+    "cumulativeScoreLive": {
+     "statBySlot": {
+      "15": {
+       "exceededOnScoringPeriod": 69,
+       "limitExceeded": true,
+       "statId": 42,
+       "value": 29.0
+      }
+     }
+    }
+   }
+  },
+  {
+   "matchupPeriodId": 15,
+   "home": {
+    "teamId": 2,
+    "totalPoints": 0.0,
+    "cumulativeScore": {
+     "statBySlot": null
+    }
+   },
+   "away": {
+    "teamId": 1,
+    "totalPoints": 0.0,
+    "cumulativeScore": {
+     "statBySlot": null
+    }
+   }
+  },
+  {
+   "matchupPeriodId": 20,
+   "home": {
+    "teamId": 1,
+    "totalPoints": 0.0,
+    "cumulativeScore": {
+     "statBySlot": null
+    }
+   },
+   "away": {
+    "teamId": 2,
+    "totalPoints": 0.0,
+    "cumulativeScore": {
+     "statBySlot": null
+    }
+   }
+  }
+ ]
+}
