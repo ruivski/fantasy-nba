@@ -1,0 +1,22 @@
+# Segredos: os cookies da ESPN valem como login
+.env
+.env.*
+!.env.example
+
+# Respostas reais da ESPN (têm nomes de pessoas e de equipas)
+/dados/
+
+# Notas pessoais
+/SOBRE-MIM.md
+/.claude/
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
