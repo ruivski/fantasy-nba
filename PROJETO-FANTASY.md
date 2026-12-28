@@ -74,7 +74,8 @@ Se isto falhar, para-se aqui e repensa-se o projeto.
 - [ ] Guardar o histórico numa base de dados.
 - [ ] Ir buscar os jogos das épocas passadas à parte pública da ESPN, sem login.
 - [ ] Previsão própria: minutos previstos x pontos por minuto. Os minutos olham para os jogos mais recentes, os pontos por minuto para um período longo.
-- [ ] Só depois testar adversário e dias de descanso. Ficam se baixarem o erro.
+- [x] Testar adversário e dias de descanso. Ficou só o adversário (ver `DECISOES.md`).
+- [ ] Voltar a medir os dias seguidos com mais jogos, em fevereiro.
 - [ ] Comparar com duas referências simples: a média da época e a projeção da ESPN.
 - [ ] Medir as sugestões guardadas na fase 1: quantos pontos deram a mais ou a menos?
 - [ ] Simular semanas passadas: quantos pontos teria ganho se seguisse as sugestões?

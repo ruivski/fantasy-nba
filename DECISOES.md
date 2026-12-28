@@ -145,3 +145,11 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Porquê:** antes, quem estava fora valia 0 a semana toda.
 - **Como:** vale 0 até à data prevista e metade a partir daí. O 0,5 é um palpite: não há datas antigas para medir se a ESPN acerta.
 - **Onde:** só vem no pedido público com os jogos de cada jogador, que não leva cookies.
+
+## 2026-12-28: o adversário entra na previsão, os dias seguidos não
+- **Regra combinada antes de medir:** só entra o que baixar o erro. Afinado nos dias 1 a 47, medido nos dias 48 a 69 (1337 jogos), com um intervalo de 95% para o ganho.
+- **Adversário: entra.** O erro desce de 8,92 para 8,87. Ganho de 0,05, com intervalo entre 0,01 e 0,10. Conta: pontos feitos contra cada equipa a dividir pelo que esses jogadores fazem em média, puxado para 1 enquanto há poucos jogos.
+- **Render menos no segundo de dois dias seguidos: não entra.** Nos dias de medição rendiam 5% menos, mas nos de afinação não havia diferença nenhuma. O ganho era de 0,01, quase zero.
+- **Faltar mais ao segundo de dois dias seguidos: ainda não entra.** Faltam mais (12% contra 6% nos dias de medição, 17% contra 5% nos de afinação), mas o ganho na previsão ainda pode ser acaso (o intervalo inclui zero). Voltar a medir em fevereiro.
+- **Jogar sempre bem contra uma equipa: não entra.** Em 758 casos, o que um jogador fez antes contra uma equipa não diz nada sobre o jogo seguinte (correlação de -0,002).
+- **Cuidado:** já usei os mesmos dias de medição para várias escolhas, o que torna os ganhos um pouco otimistas. A prova a sério são as sugestões guardadas a partir de hoje.
