@@ -9,25 +9,33 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
+from fantasy_nba.calendario import (
+    dias_do_confronto,
+    interpretar_calendario,
+    interpretar_semanas_por_confronto,
+)
 from fantasy_nba.configuracao import Configuracao, ErroConfiguracao, criar_configuracao
 from fantasy_nba.ecra import (
     descrever_confronto,
     descrever_equipa,
     descrever_leitura,
+    descrever_limite,
     descrever_livres,
     descrever_prova,
     descrever_regras,
 )
-from fantasy_nba.erros import ErroESPN
-from fantasy_nba.espn import ler_liga, ler_livres, ler_planteis_do_dia
+from fantasy_nba.erros import ErroESPN, ErroResposta
+from fantasy_nba.espn import ler_calendario, ler_liga, ler_livres, ler_planteis_do_dia
 from fantasy_nba.liga import (
     encontrar_minha_equipa,
     interpretar_confronto,
+    interpretar_confronto_atual,
     interpretar_dia,
     interpretar_equipas,
     interpretar_livres,
     interpretar_nomes,
 )
+from fantasy_nba.limite import calcular_limite, contar_jogos, interpretar_jogos_usados
 from fantasy_nba.prova import (
     dias_por_confronto,
     interpretar_confrontos_fechados,
@@ -47,9 +55,10 @@ def main(argumentos: list[str] | None = None) -> int:
         "comando",
         nargs="?",
         default="config",
-        choices=["config", "regras", "semana", "prova"],
+        choices=["config", "regras", "semana", "limite", "prova"],
         help="config: valida o .env; regras: compara as regras da liga com as esperadas; "
         "semana: mostra o confronto, a minha equipa e os jogadores livres; "
+        "limite: conta os jogos de cada equipa e compara com o máximo da semana; "
         "prova: compara os nossos pontos com os da ESPN nos confrontos fechados",
     )
     # Um emoji no nome de uma equipa não pode parar o programa.
@@ -62,6 +71,8 @@ def main(argumentos: list[str] | None = None) -> int:
             return _mostrar_regras(config)
         if comando == "semana":
             return _mostrar_semana(config)
+        if comando == "limite":
+            return _mostrar_limite(config)
         if comando == "prova":
             return _mostrar_prova(config)
     except ErroConfiguracao as erro:
@@ -109,6 +120,28 @@ def _mostrar_semana(config: Configuracao) -> int:
         descrever_leitura(dia, momento),
     ]
     print("\n\n".join(partes))
+    return 0
+
+
+def _mostrar_limite(config: Configuracao) -> int:
+    liga = ler_liga(config, ["mTeam", "mRoster", "mMatchupScore", "mSettings"])
+    momento = datetime.now().astimezone()
+    calendario = interpretar_calendario(ler_calendario(config.epoca))
+    dia = interpretar_dia(liga)
+    confronto = interpretar_confronto_atual(liga)
+    dias = dias_do_confronto(calendario, interpretar_semanas_por_confronto(liga), confronto)
+    if dia not in dias:
+        raise ErroResposta(f"o dia {dia} não pertence ao confronto {confronto}")
+    limite = calcular_limite(calendario, dias, interpretar_regras(liga).jogos_por_semana)
+    contagens = contar_jogos(
+        interpretar_equipas(liga, config.epoca),
+        interpretar_jogos_usados(liga, confronto),
+        calendario,
+        dia,
+        limite,
+    )
+    print(descrever_limite(contagens, confronto, limite))
+    print("\n" + descrever_leitura(dia, momento))
     return 0
 
 

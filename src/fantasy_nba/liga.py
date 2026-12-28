@@ -25,6 +25,7 @@ class Jogador:
     nome: str
     posicoes: tuple[str, ...]
     estado: str
+    equipa_nba: int  # 0: sem equipa
     media: Decimal | None  # None: ainda não jogou esta época
 
 
@@ -115,11 +116,15 @@ def interpretar_livres(resposta: object, epoca: int) -> list[JogadorLivre]:
     return livres
 
 
+def interpretar_confronto_atual(resposta: object) -> int:
+    return ler_inteiro(resposta, "status", "currentMatchupPeriod")
+
+
 def interpretar_confronto(
     resposta: object, equipas: dict[int, Equipa], minha_equipa: int
 ) -> Confronto:
     """Encontra o meu confronto da semana atual."""
-    numero = ler_inteiro(resposta, "status", "currentMatchupPeriod")
+    numero = interpretar_confronto_atual(resposta)
     for dados in ler_lista(resposta, "schedule"):
         if ler_inteiro(dados, "matchupPeriodId") != numero:
             continue
@@ -158,6 +163,7 @@ def _ler_jogador(dados: object, epoca: int) -> Jogador:
         nome=nome,
         posicoes=posicoes,
         estado=ler_texto(dados, "injuryStatus"),
+        equipa_nba=ler_inteiro(dados, "proTeamId"),
         media=_ler_media(dados, nome, epoca),
     )
 
@@ -175,29 +181,34 @@ def _ler_media(dados: object, nome: str, epoca: int) -> Decimal | None:
     return None
 
 
+def ler_jogos_e_limite(lado: dict[str, object], ao_vivo: bool) -> tuple[int, bool]:
+    """Jogos contados e se a ESPN já deu o limite como atingido. Ao vivo inclui os de hoje."""
+    pontos = ler_decimal(lado, "totalPointsLive" if ao_vivo else "totalPoints")
+    resumo = ler_objeto(lado, "cumulativeScoreLive" if ao_vivo else "cumulativeScore")
+    if not tem_valor(resumo, "statBySlot"):
+        # Normal antes do primeiro jogo, e só nessa altura.
+        if pontos != 0:
+            raise ErroResposta("há pontos no confronto, mas falta o número de jogos")
+        return 0, False
+    caminho = ("statBySlot", TODOS_OS_LUGARES)
+    if ler_inteiro(resumo, *caminho, "statId") != JOGOS_FEITOS:
+        raise ErroResposta("o limite do confronto não é em jogos feitos")
+    return (
+        int(ler_decimal(resumo, *caminho, "value")),
+        ler_booleano(resumo, *caminho, "limitExceeded"),
+    )
+
+
 def _ler_lado(dados: dict[str, object], equipas: dict[int, Equipa]) -> Lado:
     numero = ler_inteiro(dados, "teamId")
     if numero not in equipas:
         raise ErroResposta(f"o confronto tem uma equipa desconhecida ({numero})")
     # Os campos "Live" incluem os jogos de hoje. A ESPN só os envia durante o confronto.
-    pontos = ler_decimal(
-        dados, "totalPointsLive" if tem_valor(dados, "totalPointsLive") else "totalPoints"
-    )
-    resumo = ler_objeto(
-        dados,
-        "cumulativeScoreLive" if tem_valor(dados, "cumulativeScoreLive") else "cumulativeScore",
-    )
-    if not tem_valor(resumo, "statBySlot"):
-        # Normal antes do primeiro jogo, e só nessa altura.
-        if pontos != 0:
-            raise ErroResposta("há pontos no confronto, mas falta o número de jogos")
-        return Lado(equipas[numero], pontos, jogos=0, limite_atingido=False)
-    caminho = ("statBySlot", TODOS_OS_LUGARES)
-    if ler_inteiro(resumo, *caminho, "statId") != JOGOS_FEITOS:
-        raise ErroResposta("o limite do confronto não é em jogos feitos")
+    ao_vivo = tem_valor(dados, "totalPointsLive") and tem_valor(dados, "cumulativeScoreLive")
+    jogos, limite_atingido = ler_jogos_e_limite(dados, ao_vivo)
     return Lado(
         equipa=equipas[numero],
-        pontos=pontos,
-        jogos=int(ler_decimal(resumo, *caminho, "value")),
-        limite_atingido=ler_booleano(resumo, *caminho, "limitExceeded"),
+        pontos=ler_decimal(dados, "totalPointsLive" if ao_vivo else "totalPoints"),
+        jogos=jogos,
+        limite_atingido=limite_atingido,
     )

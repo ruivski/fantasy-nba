@@ -24,7 +24,8 @@
       },
       "appliedAverage": 27.738709677419354
      }
-    ]
+    ],
+    "proTeamId": 1
    }
   },
   {
@@ -49,7 +50,8 @@
       },
       "appliedAverage": 28.383333333333336
      }
-    ]
+    ],
+    "proTeamId": 8
    }
   },
   {
@@ -78,7 +80,8 @@
       },
       "appliedAverage": 27.346551724137928
      }
-    ]
+    ],
+    "proTeamId": 30
    }
   },
   {
@@ -107,7 +110,8 @@
       },
       "appliedAverage": 27.90806451612903
      }
-    ]
+    ],
+    "proTeamId": 21
    }
   },
   {
@@ -136,7 +140,8 @@
       },
       "appliedAverage": 26.357692307692307
      }
-    ]
+    ],
+    "proTeamId": 18
    }
   }
  ]
