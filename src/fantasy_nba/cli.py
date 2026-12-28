@@ -2,7 +2,9 @@
 
 import argparse
 import io
+import os
 import sys
+from collections.abc import Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime
@@ -10,6 +12,7 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
+from fantasy_nba.aviso import comparar_cinco, escrever_aviso
 from fantasy_nba.calendario import (
     Calendario,
     dias_do_confronto,
@@ -17,6 +20,7 @@ from fantasy_nba.calendario import (
     interpretar_semanas_por_confronto,
 )
 from fantasy_nba.configuracao import Configuracao, ErroConfiguracao, criar_configuracao
+from fantasy_nba.discord import ErroEnvio, enviar, validar_webhook
 from fantasy_nba.ecra import (
     descrever_confronto,
     descrever_equipa,
@@ -40,6 +44,7 @@ from fantasy_nba.espn import (
 from fantasy_nba.historico import Historico, interpretar_historicos
 from fantasy_nba.intocaveis import interpretar_intocaveis, procurar_excecoes
 from fantasy_nba.liga import (
+    JogadorDoPlantel,
     encontrar_minha_equipa,
     interpretar_confronto,
     interpretar_confronto_atual,
@@ -54,7 +59,7 @@ from fantasy_nba.limite import (
     contar_jogos,
     interpretar_jogos_usados,
 )
-from fantasy_nba.melhores import escolher_melhores
+from fantasy_nba.melhores import JogoEscolhido, JogoPossivel, escolher_melhores
 from fantasy_nba.papel import Papeis
 from fantasy_nba.previsao import prever_jogos
 from fantasy_nba.prova import (
@@ -65,7 +70,7 @@ from fantasy_nba.prova import (
 )
 from fantasy_nba.registo import guardar_sugestao
 from fantasy_nba.regras import REGRAS_ESPERADAS, Regras, comparar_regras, interpretar_regras
-from fantasy_nba.trocas import Situacao, procurar_trocas
+from fantasy_nba.trocas import Situacao, Troca, procurar_trocas
 
 LIVRES_A_PEDIR = 100
 LIVRES_A_MOSTRAR = 15
@@ -83,20 +88,37 @@ def main(argumentos: list[str] | None = None) -> int:
         "comando",
         nargs="?",
         default="config",
-        choices=["config", "regras", "semana", "limite", "mensagem", "plano", "troca", "prova"],
+        choices=[
+            "config",
+            "regras",
+            "semana",
+            "limite",
+            "mensagem",
+            "plano",
+            "troca",
+            "aviso",
+            "prova",
+        ],
         help="config: valida o .env; regras: compara as regras da liga com as esperadas; "
         "semana: mostra o confronto, a minha equipa e os jogadores livres; "
         "limite: conta os jogos de cada equipa e compara com o máximo da semana; "
         "mensagem: texto para o grupo, se alguém for passar o limite; "
         "plano: os meus melhores jogos até ao fim da semana; "
         "troca: a melhor contratação de hoje, sem largar os do intocaveis.txt; "
+        "aviso: o que há a fazer hoje; com --enviar, manda para o Discord; "
         "prova: compara os nossos pontos com os da ESPN nos confrontos fechados",
     )
+    analisador.add_argument("--enviar", action="store_true", help="envia o aviso para o Discord")
     # Um emoji no nome de uma equipa não pode parar o programa.
     if isinstance(sys.stdout, io.TextIOWrapper):
         sys.stdout.reconfigure(errors="replace")
-    comando = analisador.parse_args(argumentos).comando
+    opcoes = analisador.parse_args(argumentos)
+    comando = opcoes.comando
+    if opcoes.enviar and comando != "aviso":
+        analisador.error("--enviar só funciona com o comando aviso")
     try:
+        if opcoes.enviar:
+            return _enviar_aviso()
         config = _carregar_configuracao(Path(".env"))
         if comando == "regras":
             return _mostrar_regras(config)
@@ -110,6 +132,8 @@ def main(argumentos: list[str] | None = None) -> int:
             return _mostrar_plano(config)
         if comando == "troca":
             return _mostrar_troca(config)
+        if comando == "aviso":
+            return _mostrar_aviso(config)
         if comando == "prova":
             return _mostrar_prova(config)
     except ErroConfiguracao as erro:
@@ -118,15 +142,26 @@ def main(argumentos: list[str] | None = None) -> int:
     except ErroESPN as erro:
         print(f"Erro na ESPN: {erro}", file=sys.stderr)
         return 1
+    except ErroEnvio as erro:
+        print(f"Erro no Discord: {erro}", file=sys.stderr)
+        return 1
     print("Configuração completa. Ainda não foi testada na ESPN.")
     return 0
 
 
 def _carregar_configuracao(caminho: Path) -> Configuracao:
-    if not caminho.is_file():
+    valores = _ler_valores(caminho)
+    if "ESPN_LEAGUE_ID" not in valores and not caminho.is_file():
         raise ErroConfiguracao("não há .env nesta pasta. Copia o .env.example.")
-    # interpolate=False: um "$" dentro de um cookie tem de ficar como está.
-    return criar_configuracao(dotenv_values(caminho, interpolate=False))
+    return criar_configuracao(valores)
+
+
+def _ler_valores(caminho: Path) -> Mapping[str, str | None]:
+    """Do .env no computador; no GitHub não há .env e vêm do ambiente."""
+    if caminho.is_file():
+        # interpolate=False: um "$" dentro de um cookie tem de ficar como está.
+        return dotenv_values(caminho, interpolate=False)
+    return os.environ
 
 
 def _mostrar_regras(config: Configuracao) -> int:
@@ -230,38 +265,53 @@ def _ler_papeis(config: Configuracao, semana: _Semana) -> Papeis:
     return Papeis(historicos, semana.calendario, semana.dia)
 
 
-def _mostrar_plano(config: Configuracao) -> int:
-    semana = _ler_semana(config)
+@dataclass(frozen=True)
+class _Plano:
+    plantel: tuple[JogadorDoPlantel, ...]
+    papeis: Papeis
+    jogos: list[JogoPossivel]
+    escolhidos: list[JogoEscolhido]
+    por_usar: int
+
+
+def _fazer_plano(config: Configuracao, semana: _Semana) -> _Plano:
     minha = next(c for c in semana.contagens if c.equipa.id == semana.minha_equipa)
-    # Quem está no IR não pode jogar sem sair de lá primeiro.
-    jogadores = [m.jogador for m in minha.equipa.plantel if m.lugar != "IR"]
+    plantel = minha.equipa.plantel
     papeis = _ler_papeis(config, semana)
+    # Quem está no IR não pode jogar sem sair de lá primeiro.
+    jogadores = [membro.jogador for membro in plantel if membro.lugar != "IR"]
     jogos = prever_jogos(jogadores, semana.calendario, semana.dias, semana.dia, papeis)
     por_usar = max(0, semana.limite - minha.usados)
     escolhidos = escolher_melhores(jogos, semana.regras.lugares, por_usar)
-    usados = {escolhido.jogo for escolhido in escolhidos}
-    de_fora = [jogo for jogo in jogos if jogo not in usados and jogo.pontos > 0]
-    print(descrever_plano(escolhidos, de_fora, semana.calendario.data, por_usar))
+    return _Plano(plantel, papeis, jogos, escolhidos, por_usar)
+
+
+def _mostrar_plano(config: Configuracao) -> int:
+    semana = _ler_semana(config)
+    plano = _fazer_plano(config, semana)
+    usados = {escolhido.jogo for escolhido in plano.escolhidos}
+    de_fora = [jogo for jogo in plano.jogos if jogo not in usados and jogo.pontos > 0]
+    print(descrever_plano(plano.escolhidos, de_fora, semana.calendario.data, plano.por_usar))
     print("\n" + descrever_leitura(semana.dia, semana.momento))
     return 0
 
 
-def _mostrar_troca(config: Configuracao) -> int:
+def _procurar_trocas(
+    config: Configuracao, semana: _Semana, plano: _Plano
+) -> tuple[list[Troca], dict[int, str]]:
+    """As trocas possíveis e os intocáveis que hoje podem sair. Guarda a melhor no registo."""
     if not INTOCAVEIS.is_file():
         raise ErroConfiguracao("falta o intocaveis.txt: um nome por linha, quem nunca se larga")
     texto = INTOCAVEIS.read_text(encoding="utf-8-sig")
-    semana = _ler_semana(config)
-    minha = next(c for c in semana.contagens if c.equipa.id == semana.minha_equipa)
-    plantel = minha.equipa.plantel
+    plantel, papeis = plano.plantel, plano.papeis
     intocaveis = interpretar_intocaveis(texto, [membro.jogador for membro in plantel])
     livres = interpretar_livres(ler_livres(config, semana.dia, LIVRES_A_PEDIR), config.epoca)
-    papeis = _ler_papeis(config, semana)
     situacao = Situacao(
         plantel=plantel,
         calendario=semana.calendario,
         dias=semana.dias,
         hoje=semana.dia,
-        por_usar=max(0, semana.limite - minha.usados),
+        por_usar=plano.por_usar,
         lugares=semana.regras.lugares,
         maximo_postes=semana.regras.maximo_postes,
         papeis=papeis,
@@ -271,10 +321,56 @@ def _mostrar_troca(config: Configuracao) -> int:
         plantel, intocaveis, semana.regras.lugares, historicos, semana.calendario.data(semana.dia)
     )
     trocas = procurar_trocas(situacao, livres, intocaveis - excecoes.keys())
-    print(descrever_trocas(trocas, semana.calendario.data, OUTRAS_TROCAS, excecoes, papeis))
-    print("\n" + descrever_leitura(semana.dia, semana.momento))
     melhor = trocas[0] if trocas else None
     guardar_sugestao(SUGESTOES, config.epoca, semana.confronto, semana.dia, melhor, semana.momento)
+    return trocas, excecoes
+
+
+def _mostrar_troca(config: Configuracao) -> int:
+    semana = _ler_semana(config)
+    plano = _fazer_plano(config, semana)
+    trocas, excecoes = _procurar_trocas(config, semana, plano)
+    print(descrever_trocas(trocas, semana.calendario.data, OUTRAS_TROCAS, excecoes, plano.papeis))
+    print("\n" + descrever_leitura(semana.dia, semana.momento))
+    return 0
+
+
+def _preparar_aviso(config: Configuracao) -> str | None:
+    semana = _ler_semana(config)
+    plano = _fazer_plano(config, semana)
+    trocas, excecoes = _procurar_trocas(config, semana, plano)
+    return escrever_aviso(
+        melhor=trocas[0] if trocas else None,
+        excecoes=excecoes,
+        papeis=plano.papeis,
+        cinco=comparar_cinco(plano.plantel, plano.jogos, plano.escolhidos, semana.dia),
+        mensagem_do_limite=escrever_mensagem_do_limite(
+            semana.contagens, semana.confronto, semana.limite, semana.momento
+        ),
+        primeiro_dia=semana.dia == semana.dias[0],
+    )
+
+
+def _mostrar_aviso(config: Configuracao) -> int:
+    print(_preparar_aviso(config) or "Hoje não há nada a fazer. Não era enviada nenhuma mensagem.")
+    return 0
+
+
+def _enviar_aviso() -> int:
+    """Corre sem ninguém a ver: qualquer falha tem de chegar ao Discord."""
+    webhook = validar_webhook(_ler_valores(Path(".env")).get("DISCORD_WEBHOOK"))
+    try:
+        aviso = _preparar_aviso(_carregar_configuracao(Path(".env")))
+    except Exception as erro:
+        conhecido = isinstance(erro, ErroConfiguracao | ErroESPN)
+        # De um erro inesperado só vai o tipo: o texto podia ter dados privados.
+        motivo = str(erro) if conhecido else f"erro inesperado ({type(erro).__name__})"
+        enviar(webhook, f"⚠️ O assistente falhou hoje: {motivo}")
+        raise
+    if aviso is not None:
+        enviar(webhook, aviso)
+    # Não mostra o texto: os registos do GitHub podem um dia ser públicos.
+    print("Aviso enviado." if aviso is not None else "Nada a enviar hoje.")
     return 0
 
 
