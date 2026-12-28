@@ -1,6 +1,6 @@
 # A seguir
 
-**Onde ficámos:** `uv run fantasy troca` sugere a melhor contratação do dia sem largar os do `intocaveis.txt`, e guarda cada sugestão em `dados/sugestoes.jsonl`.
+**Onde ficámos:** `uv run fantasy troca` sugere a melhor contratação do dia sem largar os do `intocaveis.txt`, e guarda cada sugestão em `dados/sugestoes.jsonl`. A previsão já conta com minutos, titularidade e colegas lesionados.
 
 **Próximo passo (30 minutos):** rever o `intocaveis.txt` e correr a `troca` uma vez por dia, antes do primeiro jogo, durante uma semana.
 

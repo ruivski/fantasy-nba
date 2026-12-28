@@ -129,10 +129,19 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 
 ## 2026-12-28: quando um intocável deixa de o ser
 - **Má forma:** média dos últimos 30 dias mais de 15% abaixo da média da época, com pelo menos 8 jogos.
-- **Lesão longa:** dado como fora, sem jogar há 30 dias, e com o IR cheio. A ESPN não diz quando volta, por isso uma lesão grave recente tem de ser tirada à mão do `intocaveis.txt`.
-- **Se a ESPN não disser** quantos jogos fez nos 30 dias, continua protegido.
+- **Lesão longa:** dado como fora, com regresso previsto daqui a 30 dias ou mais (ou só na próxima época), e com o IR cheio.
+- **Se a ESPN não der** a data de regresso ou os jogos dos 30 dias, continua protegido.
 
-## 2026-12-28: a previsão continua a ser a média da época, e não a forma recente
-- **Alternativa:** média dos últimos 15 ou 30 dias, ou metade de cada.
-- **Medido em 979 jogos** de jogadores da liga, sempre só com dados anteriores a cada jogo. Erro médio em pontos: época 9,39; 30 dias 9,52; 15 dias 9,81; metade época e metade 30 dias 9,42. As diferenças são pequenas.
-- **Exceção a estudar na fase 2:** quem está muito acima da média nos últimos 15 dias (27 casos). Aí a média da época falha por baixo, cerca de 6 pontos. Para já, o ecrã mostra os 30 dias e avisa.
+## 2026-12-28: a previsão passa a olhar para os minutos e para os colegas ausentes
+- **Substitui** a média simples da época, escolhida no mesmo dia.
+- **Porquê:** o Murray-Boyles parecia uma descoberta, mas só passou a titular quando o Barnes se lesionou. Nem a média da época nem os últimos jogos percebem isso.
+- **Como:** pontos por minuto da época, vezes os minutos esperados. Os minutos esperados são a média da época, mais 20% da diferença para os últimos 5 jogos, mais 0,04 por cada minuto a mais de colegas importantes em falta.
+- **Alternativa:** seguir a forma recente. É pior: exagera.
+- **Medido:** os dois números foram afinados nos dias 1 a 47 e medidos nos dias 48 a 69 (1337 jogos, 169 jogadores com média de 20 pontos ou mais). Erro médio por jogo: média da época 8,99; esta previsão 8,92; últimos 5 jogos 9,49. O ganho é pequeno (0,07, com intervalo de 95% entre 0,01 e 0,14).
+- **Quem está em grande forma** (138 jogos): a média da época fica 2,7 pontos abaixo, os últimos 5 jogos 6,5 acima, e esta previsão 1,4 abaixo.
+- **Cuidado:** a medição sabia que colegas iam faltar nesse dia. A sério só temos o estado de lesão, que pode estar errado.
+
+## 2026-12-28: usar a data de regresso da ESPN
+- **Porquê:** antes, quem estava fora valia 0 a semana toda.
+- **Como:** vale 0 até à data prevista e metade a partir daí. O 0,5 é um palpite: não há datas antigas para medir se a ESPN acerta.
+- **Onde:** só vem no pedido público com os jogos de cada jogador, que não leva cookies.
