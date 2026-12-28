@@ -13,7 +13,7 @@ from fantasy_nba.campos import (
     tem_valor,
 )
 from fantasy_nba.erros import ErroResposta
-from fantasy_nba.regras import JOGOS_FEITOS, LUGARES, TODOS_OS_LUGARES
+from fantasy_nba.regras import JOGOS_FEITOS, LUGARES, POSICAO_POSTE, TODOS_OS_LUGARES
 
 POSICOES = ("PG", "SG", "SF", "PF", "C")
 FORA_DO_CINCO = ("BE", "IR")
@@ -24,16 +24,21 @@ class Jogador:
     id: int
     nome: str
     posicoes: tuple[str, ...]
+    poste: bool  # conta para o máximo de postes no plantel
     lugares: frozenset[str]  # onde pode ser titular: posições, G, F e UTIL
     estado: str
     equipa_nba: int  # 0: sem equipa
     media: Decimal | None  # None: ainda não jogou esta época
+    jogos_30_dias: int | None = None  # None: a ESPN não disse
+    media_30_dias: Decimal | None = None  # None também se não jogou
 
 
 @dataclass(frozen=True)
 class JogadorDoPlantel:
     jogador: Jogador
     lugar: str
+    largavel: bool  # a ESPN não deixa largar algumas estrelas
+    bloqueado: bool  # já houve jogos hoje: as mudanças no plantel só contam amanhã
 
     @property
     def titular(self) -> bool:
@@ -44,6 +49,7 @@ class JogadorDoPlantel:
 class JogadorLivre:
     jogador: Jogador
     em_espera: bool  # acabado de largar: só se contrata depois dos waivers
+    bloqueado: bool
 
 
 @dataclass(frozen=True)
@@ -113,7 +119,13 @@ def interpretar_livres(resposta: object, epoca: int) -> list[JogadorLivre]:
         situacao = ler_texto(dados, "status")
         if situacao not in ("FREEAGENT", "WAIVERS"):
             raise ErroResposta(f"{jogador.nome} não está livre ({situacao})")
-        livres.append(JogadorLivre(jogador=jogador, em_espera=situacao == "WAIVERS"))
+        livres.append(
+            JogadorLivre(
+                jogador=jogador,
+                em_espera=situacao == "WAIVERS",
+                bloqueado=ler_booleano(dados, "rosterLocked"),
+            )
+        )
     return livres
 
 
@@ -150,7 +162,12 @@ def _ler_jogador_do_plantel(entrada: object, epoca: int) -> JogadorDoPlantel:
     if lugar is None:
         raise ErroResposta(f"há um jogador num lugar que não conhecemos ({numero})")
     jogador = _ler_jogador(ler_objeto(entrada, "playerPoolEntry", "player"), epoca)
-    return JogadorDoPlantel(jogador=jogador, lugar=lugar)
+    return JogadorDoPlantel(
+        jogador=jogador,
+        lugar=lugar,
+        largavel=ler_booleano(entrada, "playerPoolEntry", "player", "droppable"),
+        bloqueado=ler_booleano(entrada, "playerPoolEntry", "rosterLocked"),
+    )
 
 
 def _ler_jogador(dados: object, epoca: int) -> Jogador:
@@ -159,17 +176,34 @@ def _ler_jogador(dados: object, epoca: int) -> Jogador:
     nome = ler_texto(dados, "fullName")
     if not posicoes:
         raise ErroResposta(f"{nome} não tem nenhuma posição")
+    jogos_recentes, media_recente = _ler_30_dias(dados, epoca)
     return Jogador(
         id=ler_inteiro(dados, "id"),
         nome=nome,
         posicoes=posicoes,
+        poste=ler_inteiro(dados, "defaultPositionId") == int(POSICAO_POSTE),
         lugares=frozenset(
             lugar for lugar in lugares if lugar is not None and lugar not in FORA_DO_CINCO
         ),
         estado=ler_texto(dados, "injuryStatus"),
         equipa_nba=ler_inteiro(dados, "proTeamId"),
         media=_ler_media(dados, nome, epoca),
+        jogos_30_dias=jogos_recentes,
+        media_30_dias=media_recente,
     )
+
+
+def _ler_30_dias(dados: object, epoca: int) -> tuple[int | None, Decimal | None]:
+    """Jogos e média dos últimos 30 dias, no bloco que a ESPN chama "03" + época."""
+    for bloco in ler_lista(dados, "stats"):
+        if not isinstance(bloco, dict) or bloco.get("id") != f"03{epoca}":
+            continue
+        # Sem jogos nesses dias, o bloco vem sem estatísticas.
+        if not (tem_valor(bloco, "stats") and tem_valor(bloco["stats"], str(JOGOS_FEITOS))):
+            return 0, None
+        jogos = int(ler_decimal(bloco, "stats", str(JOGOS_FEITOS)))
+        return jogos, ler_decimal(bloco, "appliedAverage") if jogos else None
+    return None, None
 
 
 def _ler_media(dados: object, nome: str, epoca: int) -> Decimal | None:

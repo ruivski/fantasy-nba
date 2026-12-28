@@ -7,8 +7,10 @@ from decimal import Decimal
 from fantasy_nba.liga import Confronto, Equipa, Jogador, JogadorDoPlantel, JogadorLivre
 from fantasy_nba.limite import ContagemDaEquipa
 from fantasy_nba.melhores import JogoEscolhido, JogoPossivel
+from fantasy_nba.papel import JOGOS_RECENTES, Papeis
 from fantasy_nba.prova import Relatorio
 from fantasy_nba.regras import LUGARES, Regras
+from fantasy_nba.trocas import Troca
 
 DIAS_DA_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
 ESTADOS = {
@@ -144,6 +146,82 @@ def descrever_plano(
             linhas.append(f"  fica de fora: {', '.join(fora)}")
     linhas.append("Datas dos Estados Unidos: os jogos da noite são de madrugada em Portugal.")
     return "\n".join(linhas)
+
+
+def descrever_trocas(
+    trocas: Sequence[Troca],
+    data_do_dia: Callable[[int], date],
+    outras: int,
+    excecoes: Mapping[int, str],
+    papeis: Papeis,
+) -> str:
+    if not trocas:
+        return "TROCA DO DIA: nenhuma dá mais pontos esta semana. Fica como estás."
+    melhor = trocas[0]
+    entra, sai = melhor.entra, melhor.sai
+    linhas = [
+        f"TROCA DO DIA: +{melhor.ganho:.1f} pontos esperados até ao fim da semana",
+        f"  entra  {_com_media(entra)}",
+        *_descrever_papel(entra, papeis),
+        f"  sai    {_com_media(sai) if sai else 'ninguém, tens uma vaga'}",
+        *(_descrever_papel(sai, papeis) if sai else []),
+        "  no cinco: "
+        + ", ".join(
+            f"{DIAS_DA_SEMANA[data.weekday()].lower()} {data:%d/%m}"
+            for data in map(data_do_dia, melhor.dias_no_cinco)
+        ),
+        f"  conta a partir de {data_do_dia(melhor.desde):%d/%m}",
+    ]
+    if sai:
+        linhas += [f"  atenção: {aviso}" for aviso in _avisos(entra, sai, excecoes)]
+    if trocas[1 : outras + 1]:
+        linhas.append("Outras:")
+        linhas += [
+            f"  +{troca.ganho:.1f}  {_com_media(troca.entra)}"
+            + (f" por {troca.sai.nome}" if troca.sai else "")
+            for troca in trocas[1 : outras + 1]
+        ]
+    return "\n".join(linhas)
+
+
+def _descrever_papel(jogador: Jogador, papeis: Papeis) -> list[str]:
+    linhas = []
+    papel = papeis.papel(jogador.id)
+    if papel is None:
+        linhas.append("fez poucos jogos: a previsão é só a média da época")
+    else:
+        linhas.append(
+            f"minutos: {papel.minutos_epoca:.0f} na época, {papel.minutos_recentes:.0f} nos "
+            f"últimos {JOGOS_RECENTES}; titular em {papel.titular_recentes} de {JOGOS_RECENTES}"
+        )
+        for colega in papel.colegas_fora:
+            volta = f"volta prevista {colega.regresso:%d/%m}" if colega.regresso else "sem data"
+            linhas.append(f"tem jogado sem {colega.nome} ({volta})")
+    historico = papeis.historico(jogador.id)
+    if historico and historico.regresso and jogador.estado != "ACTIVE":
+        linhas.append(f"lesionado, volta prevista {historico.regresso:%d/%m}")
+    return [f"           {linha}" for linha in linhas]
+
+
+def _avisos(entra: Jogador, sai: Jogador, excecoes: Mapping[int, str]) -> list[str]:
+    avisos = []
+    if sai.id in excecoes:
+        avisos.append(f"{sai.nome} era intocável, mas {excecoes[sai.id]}.")
+    if (entra.media or 0) < (sai.media or 0):
+        avisos.append("quem sai tem melhor média na época. Só compensa esta semana.")
+    if (entra.media_30_dias or 0) < (sai.media_30_dias or 0):
+        avisos.append("quem sai está melhor nos últimos 30 dias.")
+    return avisos
+
+
+def _com_media(jogador: Jogador) -> str:
+    media = "sem jogos" if jogador.media is None else f"média {jogador.media:.1f}"
+    if jogador.media_30_dias is not None:
+        media += f", 30 dias {jogador.media_30_dias:.1f}"
+    estado = (
+        "" if jogador.estado == "ACTIVE" else f", {ESTADOS.get(jogador.estado, jogador.estado)}"
+    )
+    return f"{jogador.nome} ({media}{estado})"
 
 
 def _situacao(contagem: ContagemDaEquipa) -> str:

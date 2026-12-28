@@ -112,3 +112,36 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Lesões:** quem está fora vale 0 até mudar de estado, porque não lemos a data de regresso. Quem está em dúvida vale metade no jogo de hoje. Este 0,5 é um palpite, por medir.
 - **Repetido nos 9 confrontos fechados:** a minha equipa fazia 10 188 pontos em vez de 10 096 (+10 por semana). Nas 6 equipas juntas, +14 por equipa e semana, mas em duas delas ficava pior.
 - **Cuidado com este número:** a repetição já sabia quem jogou em cada dia, por isso é otimista.
+
+## 2026-12-28: lista de intocáveis em vez de calcular o valor até ao fim da época
+- **Alternativa:** comparar a média de cada jogador com a do melhor livre, vezes os jogos que faltam. Falha com lesionados, porque não sabemos quando voltam.
+- **Como:** `intocaveis.txt`, um nome por linha, fora do repositório. Um nome que não esteja na equipa dá erro: ignorá-lo deixava o jogador desprotegido por um engano a escrever.
+- **Limite desta escolha:** o ganho só olha para a semana atual. Quem não está na lista pode sair por um jogador de média pior com mais jogos; o ecrã avisa.
+
+## 2026-12-28: o ganho de uma troca é a diferença entre dois planos
+- **Alternativa:** média do jogador vezes o número de jogos dele.
+- **Motivo:** essa conta exagera, porque inclui jogos que ficavam no banco ou não cabiam no limite.
+- **Regras da ESPN respeitadas:** máximo de 4 postes, jogadores que não se podem largar, jogadores em espera e plantel fechado depois do primeiro jogo do dia.
+
+## 2026-12-28: sugestões guardadas num ficheiro local
+- **Alternativa:** base de dados. É demais para uma linha por dia.
+- **Como:** `dados/sugestoes.jsonl`, fora do repositório. Guarda também os dias sem sugestão, para a avaliação não olhar só para os casos bons.
+
+## 2026-12-28: quando um intocável deixa de o ser
+- **Má forma:** média dos últimos 30 dias mais de 15% abaixo da média da época, com pelo menos 8 jogos.
+- **Lesão longa:** dado como fora, com regresso previsto daqui a 30 dias ou mais (ou só na próxima época), e com o IR cheio.
+- **Se a ESPN não der** a data de regresso ou os jogos dos 30 dias, continua protegido.
+
+## 2026-12-28: a previsão passa a olhar para os minutos e para os colegas ausentes
+- **Substitui** a média simples da época, escolhida no mesmo dia.
+- **Porquê:** o Murray-Boyles parecia uma descoberta, mas só passou a titular quando o Barnes se lesionou. Nem a média da época nem os últimos jogos percebem isso.
+- **Como:** pontos por minuto da época, vezes os minutos esperados. Os minutos esperados são a média da época, mais 20% da diferença para os últimos 5 jogos, mais 0,04 por cada minuto a mais de colegas importantes em falta.
+- **Alternativa:** seguir a forma recente. É pior: exagera.
+- **Medido:** os dois números foram afinados nos dias 1 a 47 e medidos nos dias 48 a 69 (1337 jogos, 169 jogadores com média de 20 pontos ou mais). Erro médio por jogo: média da época 8,99; esta previsão 8,92; últimos 5 jogos 9,49. O ganho é pequeno (0,07, com intervalo de 95% entre 0,01 e 0,14).
+- **Quem está em grande forma** (138 jogos): a média da época fica 2,7 pontos abaixo, os últimos 5 jogos 6,5 acima, e esta previsão 1,4 abaixo.
+- **Cuidado:** a medição sabia que colegas iam faltar nesse dia. A sério só temos o estado de lesão, que pode estar errado.
+
+## 2026-12-28: usar a data de regresso da ESPN
+- **Porquê:** antes, quem estava fora valia 0 a semana toda.
+- **Como:** vale 0 até à data prevista e metade a partir daí. O 0,5 é um palpite: não há datas antigas para medir se a ESPN acerta.
+- **Onde:** só vem no pedido público com os jogos de cada jogador, que não leva cookies.

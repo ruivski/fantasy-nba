@@ -6,7 +6,8 @@
 # Respostas reais da ESPN (têm nomes de pessoas e de equipas)
 /dados/
 
-# Notas pessoais
+# Notas pessoais e estratégia
+/intocaveis.txt
 /SOBRE-MIM.md
 /.claude/
 
