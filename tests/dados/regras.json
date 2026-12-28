@@ -1,0 +1,150 @@
+{
+  "settings": {
+    "size": 6,
+    "scoringSettings": {
+      "scoringType": "H2H_POINTS",
+      "scoringItems": [
+        {
+          "statId": 5,
+          "points": 1.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 23,
+          "points": -0.3,
+          "isReverseItem": false
+        },
+        {
+          "statId": 7,
+          "points": -1.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 8,
+          "points": -1.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 9,
+          "points": -0.25,
+          "isReverseItem": false
+        },
+        {
+          "statId": 10,
+          "points": -1.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 12,
+          "points": -1.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 3,
+          "points": 1.75,
+          "isReverseItem": false
+        },
+        {
+          "statId": 17,
+          "points": 1.0,
+          "pointsOverrides": {},
+          "isReverseItem": false
+        },
+        {
+          "statId": 1,
+          "points": 2.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 2,
+          "points": 2.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 39,
+          "points": 10.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 43,
+          "points": 3.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 37,
+          "points": 2.0,
+          "isReverseItem": false
+        },
+        {
+          "statId": 24,
+          "points": -0.25,
+          "isReverseItem": false
+        },
+        {
+          "statId": 11,
+          "points": -0.5,
+          "isReverseItem": false
+        },
+        {
+          "statId": 4,
+          "points": 1.5,
+          "isReverseItem": false
+        },
+        {
+          "statId": 0,
+          "points": 1.0,
+          "pointsOverrides": {},
+          "isReverseItem": false
+        },
+        {
+          "statId": 25,
+          "points": -0.75,
+          "isReverseItem": false
+        },
+        {
+          "statId": 38,
+          "points": 5.0,
+          "isReverseItem": false
+        }
+      ]
+    },
+    "rosterSettings": {
+      "lineupSlotCounts": {
+        "0": 1,
+        "1": 1,
+        "2": 1,
+        "3": 1,
+        "4": 1,
+        "5": 1,
+        "6": 1,
+        "7": 0,
+        "8": 0,
+        "9": 0,
+        "10": 0,
+        "11": 3,
+        "12": 3,
+        "13": 1,
+        "14": 0
+      },
+      "lineupSlotStatLimits": {
+        "15": {
+          "limitValue": 4.857142857142857,
+          "statId": 42
+        }
+      },
+      "positionLimits": {
+        "0": 0,
+        "1": -1,
+        "2": -1,
+        "3": -1,
+        "4": -1,
+        "5": 4
+      },
+      "isUsingUndroppableList": true
+    },
+    "acquisitionSettings": {
+      "matchupAcquisitionLimit": 1.0,
+      "matchupLimitPerScoringPeriod": true
+    }
+  }
+}

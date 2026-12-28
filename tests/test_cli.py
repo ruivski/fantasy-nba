@@ -10,7 +10,7 @@ def test_sem_env_devolve_erro(
 ) -> None:
     monkeypatch.chdir(tmp_path)
 
-    assert main() == 1
+    assert main([]) == 1
     assert "não há .env" in capsys.readouterr().err
 
 
@@ -23,7 +23,7 @@ def test_env_completo_nao_mostra_segredos(
         encoding="utf-8",
     )
 
-    assert main() == 0
+    assert main([]) == 0
     saida = capsys.readouterr()
     assert "Configuração completa" in saida.out
     assert "falso" not in saida.out + saida.err
