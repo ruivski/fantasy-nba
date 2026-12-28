@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -52,3 +53,52 @@ def test_semana_mostra_confronto_equipa_e_livres(
     assert any("Luka Doncic" in li and "fora, a titular!" in li for li in saida.splitlines())
     # Ordenados pela média, não pela ordem da ESPN.
     assert saida.index("Jalen Duren") < saida.index("Nickeil Alexander-Walker")
+
+
+def _preparar_limite(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, usados: int) -> None:
+    """Liga gravada, em que todas as equipas NBA jogam hoje (dia 69, um domingo)."""
+    dados = Path(__file__).parent / "dados"
+    liga = json.loads((dados / "semana.json").read_text(encoding="utf-8"))
+    liga["settings"] = json.loads((dados / "regras.json").read_text(encoding="utf-8"))["settings"]
+    liga["settings"]["scheduleSettings"] = {"matchupPeriods": {str(n): [n] for n in range(1, 11)}}
+    confronto = next(c for c in liga["schedule"] if c["matchupPeriodId"] == 10)
+    confronto["home"]["cumulativeScore"]["statBySlot"]["15"]["value"] = usados
+
+    inicio = datetime(2026, 10, 21, 0, tzinfo=UTC)
+    jogos = {
+        str(dia): [
+            {
+                "scoringPeriodId": dia,
+                "date": int((inicio + timedelta(days=dia - 1)).timestamp() * 1000),
+            }
+        ]
+        for dia in range(1, 70)
+    }
+    equipas = [{"id": numero, "proGamesByScoringPeriod": jogos} for numero in range(1, 31)]
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text(
+        "ESPN_LEAGUE_ID=123\nESPN_SEASON=2027\nESPN_S2=falso\nSWID={dono-1}\n", encoding="utf-8"
+    )
+    monkeypatch.setattr(cli, "ler_liga", lambda *_: liga)
+    monkeypatch.setattr(cli, "ler_calendario", lambda _: {"settings": {"proTeams": equipas}})
+
+
+def test_limite_e_mensagem_quando_alguem_passa(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _preparar_limite(monkeypatch, tmp_path, usados=32)
+
+    # Há 7 titulares com jogo, e um deles (Doncic) está fora.
+    assert main(["limite"]) == 0
+    assert "PASSA POR 4, 1 fora" in capsys.readouterr().out
+    assert main(["mensagem"]) == 0
+    assert "32 usados + 6 titulares hoje = 38. *Passa por 4*" in capsys.readouterr().out
+
+
+def test_mensagem_quando_ninguem_passa(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _preparar_limite(monkeypatch, tmp_path, usados=22)
+
+    assert main(["mensagem"]) == 0
+    assert capsys.readouterr().out == "Hoje ninguém passa o limite. Não há nada para enviar.\n"

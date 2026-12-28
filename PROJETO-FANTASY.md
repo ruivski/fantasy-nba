@@ -60,7 +60,7 @@ Se isto falhar, para-se aqui e repensa-se o projeto.
 
 - [ ] **Primeira funcionalidade: aviso do limite de jogos, para as 6 equipas.** Hoje o gestor da liga conta os jogos à mão e avisa o grupo.
   - Jogos já usados + titulares com jogo hoje, comparados com o limite da semana (34, 29 ou 24). Só há mensagem se alguém for passar.
-  - Feito: a contagem no terminal, com `uv run fantasy limite`. Falta a mensagem.
+  - Feito: `uv run fantasy limite` mostra a contagem e `uv run fantasy mensagem` escreve o texto para o grupo. Falta correr sozinho.
   - O programa manda o texto pronto a colar no WhatsApp do grupo. Sem envio automático para o WhatsApp.
   - Dizer a que horas foi lido: o cinco pode mudar até à hora de cada jogo.
 - [ ] Escolher os melhores jogos da semana, com as posições de cada dia e o limite de jogos. Começa com a média da época como previsão.

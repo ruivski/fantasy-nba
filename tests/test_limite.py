@@ -1,13 +1,13 @@
 import json
 from dataclasses import replace
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from fantasy_nba.calendario import Calendario
-from fantasy_nba.ecra import descrever_limite
+from fantasy_nba.ecra import descrever_limite, escrever_mensagem_do_limite
 from fantasy_nba.erros import ErroResposta
 from fantasy_nba.liga import Equipa, Jogador, JogadorDoPlantel
 from fantasy_nba.limite import ContagemDaEquipa, contar_jogos, interpretar_jogos_usados
@@ -85,3 +85,24 @@ def test_jogos_usados_nao_incluem_os_de_hoje() -> None:
     assert interpretar_jogos_usados(semana, 10) == {1: 22, 2: 23}
     # Um confronto por começar ainda não tem contagem.
     assert interpretar_jogos_usados(semana, 15) == {1: 0, 2: 0}
+
+
+MOMENTO = datetime(2026, 12, 28, 18, 5, tzinfo=UTC)
+
+
+def test_mensagem_so_fala_de_quem_vai_passar() -> None:
+    contagens = [
+        replace(_contagem(36, 4), equipa=Equipa(4, "Equipa 4", ())),  # passou ontem
+        replace(_contagem(32, 5), equipa=Equipa(3, "Equipa 3", ())),
+        _contagem(29, 5),  # chega ao limite, mas não passa
+    ]
+
+    assert escrever_mensagem_do_limite(contagens, 11, 34, MOMENTO) == (
+        "⚠️ *Limite de jogos*: confronto 11, máximo de 34\n"
+        "- Equipa 3: 32 usados + 5 titulares hoje = 37. *Passa por 3*\n"
+        "Visto às 18:05, a contar com quem está em dúvida. O cinco ainda pode mudar."
+    )
+
+
+def test_sem_ninguem_em_risco_nao_ha_mensagem() -> None:
+    assert escrever_mensagem_do_limite([_contagem(29, 5)], 11, 34, MOMENTO) is None
