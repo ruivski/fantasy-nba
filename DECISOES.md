@@ -89,3 +89,15 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Motivo:** com um limite de jogos, um jogo fraco à segunda pode tirar o lugar a um bom ao domingo. Não encontrámos código para esse limite em nenhum dos seis.
 
 **O que fica de fora:** trocas entre equipas, aplicação para telemóvel, redes neuronais e recolha de outros sites. Não respondem ao problema da liga e tornam o projeto difícil de explicar.
+
+## 2026-12-28: calcular nós as semanas e o limite
+- **Alternativa:** esperar pelo aviso de limite atingido da ESPN.
+- **Motivo:** a ESPN só avisa depois de atingido, e nós queremos avisar antes. Também não diz que dias tem um confronto que ainda não acabou.
+- **Como:** semanas de segunda a domingo, a partir do calendário da NBA. As duas que a pausa do All-Star atravessa contam como uma. Se o número de semanas não for o da liga, dá erro.
+- **Verificado:** os dias dos 10 primeiros confrontos são iguais aos da ESPN, e o limite calculado concorda com o aviso dela nos 60 casos.
+- **Por confirmar em fevereiro:** o confronto 18 (All-Star), com 14 dias mas só 8 com jogos. Calculamos 38, arredondando para baixo; se a ESPN arredondar à unidade mais próxima, são 39.
+
+## 2026-12-28: quem está em dúvida conta como se jogasse
+- **Alternativa:** contar só quem está dado como apto.
+- **Motivo:** é melhor avisar a mais do que deixar passar. Só quem está dado como fora não conta.
+- **Repetido nos 9 confrontos fechados:** 12 avisos. Apanhou as 8 vezes em que uma equipa passou mesmo o limite e deu 4 avisos a mais. Aqui contaram todos os titulares com jogo, porque o estado de lesão desses dias não se recupera, e usou-se o cinco final de cada dia. Com o cinco lido horas antes, pode falhar mais.
