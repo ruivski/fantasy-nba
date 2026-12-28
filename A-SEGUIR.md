@@ -6,4 +6,4 @@
 
 **Já sabemos para o passo 5:** a ESPN devolve o cinco de dias passados. Em 5 dias e 6 equipas, os pontos que a ESPN dá aos titulares somaram o total do dia. Falta repetir com os pontos calculados por nós.
 
-**Por confirmar:** o que acontece aos pontos depois de atingido o limite de jogos.
+**Também para o passo 5:** total final = soma dos dias + correção manual (`adjustment`). Nos confrontos 2 e 3 há correções.

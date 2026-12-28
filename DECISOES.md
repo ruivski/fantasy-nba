@@ -47,4 +47,10 @@
 ## 2026-12-28: o limite de jogos depende dos dias com jogos
 - **O que vimos:** nos 10 confrontos, o limite foi atingido aos 34 jogos com 7 dias, aos 29 com 6 e aos 24 com 5. É 4,857 vezes o número de dias com jogos NBA, arredondado.
 - **Consequência:** nunca assumir 34. No ecrã usamos o aviso de limite atingido que a própria ESPN envia.
-- Algumas equipas passaram o limite (até 37), por isso o dia em que se atinge parece contar todo. Confirma-se no passo 5.
+- O dia em que se atinge o limite conta todo, por isso dá para o passar (até 37 em 34). Nos dias seguintes, nenhum jogo contou.
+
+## 2026-12-28: separar os pontos dos jogos das correções manuais
+- **Alternativa:** comparar só com o total final da ESPN.
+- **Motivo:** o gestor da liga retira pontos à mão a quem passa o limite. O total final é a soma dos dias mais o `adjustment`, e a prova tem de verificar as duas partes.
+- **O que vimos em 9 confrontos fechados:** 8 casos acima do limite e 2 correções, de -48 e -86. Batem certo com as maiores pontuações do dia em que se atingiu o limite, arredondadas à unidade. Foram os 2 únicos casos em que a correção mudava o vencedor.
+- **Consequência para as sugestões:** passar o limite não dá vantagem. Um jogo a mais pode custar a melhor pontuação desse dia.
