@@ -31,7 +31,7 @@ from fantasy_nba.ecra import (
 )
 from fantasy_nba.erros import ErroESPN, ErroResposta
 from fantasy_nba.espn import ler_calendario, ler_liga, ler_livres, ler_planteis_do_dia
-from fantasy_nba.intocaveis import interpretar_intocaveis
+from fantasy_nba.intocaveis import interpretar_intocaveis, procurar_excecoes
 from fantasy_nba.liga import (
     encontrar_minha_equipa,
     interpretar_confronto,
@@ -239,8 +239,9 @@ def _mostrar_troca(config: Configuracao) -> int:
         lugares=semana.regras.lugares,
         maximo_postes=semana.regras.maximo_postes,
     )
-    trocas = procurar_trocas(situacao, livres, intocaveis)
-    print(descrever_trocas(trocas, semana.calendario.data, OUTRAS_TROCAS))
+    excecoes = procurar_excecoes(plantel, intocaveis, semana.regras.lugares)
+    trocas = procurar_trocas(situacao, livres, intocaveis - excecoes.keys())
+    print(descrever_trocas(trocas, semana.calendario.data, OUTRAS_TROCAS, excecoes))
     print("\n" + descrever_leitura(semana.dia, semana.momento))
     melhor = trocas[0] if trocas else None
     guardar_sugestao(SUGESTOES, config.epoca, semana.confronto, semana.dia, melhor, semana.momento)

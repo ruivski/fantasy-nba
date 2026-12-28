@@ -148,7 +148,10 @@ def descrever_plano(
 
 
 def descrever_trocas(
-    trocas: Sequence[Troca], data_do_dia: Callable[[int], date], outras: int
+    trocas: Sequence[Troca],
+    data_do_dia: Callable[[int], date],
+    outras: int,
+    excecoes: Mapping[int, str],
 ) -> str:
     if not trocas:
         return "TROCA DO DIA: nenhuma dá mais pontos esta semana. Fica como estás."
@@ -165,8 +168,8 @@ def descrever_trocas(
         ),
         f"  conta a partir de {data_do_dia(melhor.desde):%d/%m}",
     ]
-    if sai and (entra.media or 0) < (sai.media or 0):
-        linhas.append("  atenção: quem sai tem melhor média. Só compensa por ter mais jogos.")
+    if sai:
+        linhas += [f"  atenção: {aviso}" for aviso in _avisos(entra, sai, excecoes)]
     if trocas[1 : outras + 1]:
         linhas.append("Outras:")
         linhas += [
@@ -177,8 +180,21 @@ def descrever_trocas(
     return "\n".join(linhas)
 
 
+def _avisos(entra: Jogador, sai: Jogador, excecoes: Mapping[int, str]) -> list[str]:
+    avisos = []
+    if sai.id in excecoes:
+        avisos.append(f"{sai.nome} era intocável, mas {excecoes[sai.id]}.")
+    if (entra.media or 0) < (sai.media or 0):
+        avisos.append("quem sai tem melhor média na época. Só compensa esta semana.")
+    if (entra.media_30_dias or 0) < (sai.media_30_dias or 0):
+        avisos.append("quem sai está melhor nos últimos 30 dias.")
+    return avisos
+
+
 def _com_media(jogador: Jogador) -> str:
     media = "sem jogos" if jogador.media is None else f"média {jogador.media:.1f}"
+    if jogador.media_30_dias is not None:
+        media += f", 30 dias {jogador.media_30_dias:.1f}"
     estado = (
         "" if jogador.estado == "ACTIVE" else f", {ESTADOS.get(jogador.estado, jogador.estado)}"
     )

@@ -29,6 +29,8 @@ class Jogador:
     estado: str
     equipa_nba: int  # 0: sem equipa
     media: Decimal | None  # None: ainda não jogou esta época
+    jogos_30_dias: int | None = None  # None: a ESPN não disse
+    media_30_dias: Decimal | None = None  # None também se não jogou
 
 
 @dataclass(frozen=True)
@@ -174,6 +176,7 @@ def _ler_jogador(dados: object, epoca: int) -> Jogador:
     nome = ler_texto(dados, "fullName")
     if not posicoes:
         raise ErroResposta(f"{nome} não tem nenhuma posição")
+    jogos_recentes, media_recente = _ler_30_dias(dados, epoca)
     return Jogador(
         id=ler_inteiro(dados, "id"),
         nome=nome,
@@ -185,7 +188,22 @@ def _ler_jogador(dados: object, epoca: int) -> Jogador:
         estado=ler_texto(dados, "injuryStatus"),
         equipa_nba=ler_inteiro(dados, "proTeamId"),
         media=_ler_media(dados, nome, epoca),
+        jogos_30_dias=jogos_recentes,
+        media_30_dias=media_recente,
     )
+
+
+def _ler_30_dias(dados: object, epoca: int) -> tuple[int | None, Decimal | None]:
+    """Jogos e média dos últimos 30 dias, no bloco que a ESPN chama "03" + época."""
+    for bloco in ler_lista(dados, "stats"):
+        if not isinstance(bloco, dict) or bloco.get("id") != f"03{epoca}":
+            continue
+        # Sem jogos nesses dias, o bloco vem sem estatísticas.
+        if not (tem_valor(bloco, "stats") and tem_valor(bloco["stats"], str(JOGOS_FEITOS))):
+            return 0, None
+        jogos = int(ler_decimal(bloco, "stats", str(JOGOS_FEITOS)))
+        return jogos, ler_decimal(bloco, "appliedAverage") if jogos else None
+    return None, None
 
 
 def _ler_media(dados: object, nome: str, epoca: int) -> Decimal | None:

@@ -111,3 +111,26 @@ def test_le_os_livres_e_recusa_quem_tem_equipa() -> None:
     dados["players"][0]["status"] = "ONTEAM"
     with pytest.raises(ErroResposta, match="não está livre"):
         interpretar_livres(dados, EPOCA)
+
+
+def test_le_a_forma_dos_ultimos_30_dias(semana: Any) -> None:
+    equipas = interpretar_equipas(semana, EPOCA).values()
+    por_nome = {m.jogador.nome: m.jogador for equipa in equipas for m in equipa.plantel}
+
+    boozer = por_nome["Cameron Boozer"]
+    assert boozer.jogos_30_dias == 4
+    assert boozer.media_30_dias is not None
+    assert round(boozer.media_30_dias, 1) == Decimal("18.6")
+
+
+def test_sem_jogos_nos_30_dias_e_diferente_de_nao_saber(semana: Any) -> None:
+    jogador = semana["teams"][0]["roster"]["entries"][0]["playerPoolEntry"]["player"]
+    recente = next(bloco for bloco in jogador["stats"] if bloco["id"] == "032027")
+
+    recente["stats"] = {}
+    membro = next(iter(interpretar_equipas(semana, EPOCA).values())).plantel[0]
+    assert (membro.jogador.jogos_30_dias, membro.jogador.media_30_dias) == (0, None)
+
+    jogador["stats"].remove(recente)
+    membro = next(iter(interpretar_equipas(semana, EPOCA).values())).plantel[0]
+    assert (membro.jogador.jogos_30_dias, membro.jogador.media_30_dias) == (None, None)

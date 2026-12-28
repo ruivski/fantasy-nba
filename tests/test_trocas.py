@@ -9,7 +9,7 @@ import pytest
 from fantasy_nba.calendario import Calendario
 from fantasy_nba.configuracao import ErroConfiguracao
 from fantasy_nba.ecra import descrever_trocas
-from fantasy_nba.intocaveis import interpretar_intocaveis
+from fantasy_nba.intocaveis import interpretar_intocaveis, procurar_excecoes
 from fantasy_nba.liga import Jogador, JogadorDoPlantel, JogadorLivre
 from fantasy_nba.registo import guardar_sugestao
 from fantasy_nba.trocas import Situacao, Troca, procurar_trocas
@@ -117,20 +117,20 @@ def test_com_uma_vaga_nao_e_preciso_largar_ninguem() -> None:
     trocas = procurar_trocas(situacao, [_livre(_jogador(9, 10))], intocaveis=set())
 
     assert _pares(trocas) == [(9, None, Decimal(30))]
-    assert "ninguém, tens uma vaga" in descrever_trocas(trocas, CALENDARIO.data, 3)
+    assert "ninguém, tens uma vaga" in descrever_trocas(trocas, CALENDARIO.data, 3, {})
 
 
 def test_ecra_avisa_quando_quem_sai_tem_melhor_media() -> None:
     situacao = _situacao(_meu(_jogador(2, 30, equipa_nba=2)))
 
     texto = descrever_trocas(
-        procurar_trocas(situacao, [_livre(_jogador(9, 20))], set()), CALENDARIO.data, 3
+        procurar_trocas(situacao, [_livre(_jogador(9, 20))], set()), CALENDARIO.data, 3, {}
     )
 
     assert "+30.0 pontos" in texto
     assert "segunda 28/12, terça 29/12, quarta 30/12" in texto
     assert "quem sai tem melhor média" in texto
-    assert "Fica como estás" in descrever_trocas([], CALENDARIO.data, 3)
+    assert "Fica como estás" in descrever_trocas([], CALENDARIO.data, 3, {})
 
 
 def test_intocaveis_aceita_comentarios_e_nomes_sem_acentos() -> None:
@@ -161,3 +161,54 @@ def test_guarda_cada_sugestao_sem_repetir(tmp_path: Path) -> None:
         (72, None),
     ]
     assert linhas[0]["entra"] == {"id": 9, "nome": "Jogador 9"}
+
+
+def _protegido(
+    media: int, jogos: int | None, recente: int | None, estado: str = "ACTIVE", lugar: str = "UTIL"
+) -> JogadorDoPlantel:
+    jogador = replace(
+        _jogador(1, media),
+        estado=estado,
+        jogos_30_dias=jogos,
+        media_30_dias=None if recente is None else Decimal(recente),
+    )
+    return _meu(jogador, lugar)
+
+
+NO_IR = _meu(_jogador(2, 40), "IR")
+
+
+@pytest.mark.parametrize(
+    ("membro", "motivo"),
+    [
+        (_protegido(40, 8, 33), "média de 33.0"),
+        (_protegido(40, 8, 34), None),  # a queda não passa de 15%
+        (_protegido(40, 7, 10), None),  # poucos jogos: pode ser azar
+        (_protegido(40, 0, None, "OUT"), "IR está cheio"),
+        (_protegido(40, 1, 40, "OUT"), None),  # lesão recente
+        (_protegido(40, None, None, "OUT"), None),  # a ESPN não disse: fica protegido
+        (_protegido(40, 0, None), None),  # já não está dado como fora
+    ],
+)
+def test_quando_um_intocavel_deixa_de_o_ser(membro: JogadorDoPlantel, motivo: str | None) -> None:
+    excecoes = procurar_excecoes([membro, NO_IR], {1, 2}, {"UTIL": 1, "IR": 1})
+
+    assert list(excecoes) == ([1] if motivo else [])
+    assert (motivo or "") in excecoes.get(1, "")
+
+
+def test_lesionado_continua_protegido_se_houver_lugar_no_ir() -> None:
+    lesionado = _protegido(40, 0, None, "OUT")
+
+    assert procurar_excecoes([lesionado], {1}, {"UTIL": 1, "IR": 1}) == {}
+
+
+def test_ecra_explica_porque_larga_um_intocavel_e_avisa_da_forma() -> None:
+    sai = _protegido(20, 8, 15).jogador
+    entra = replace(_jogador(9, 30), jogos_30_dias=9, media_30_dias=Decimal(12))
+    troca = Troca(entra, sai, 1, Decimal(10), (1,))
+
+    texto = descrever_trocas([troca], CALENDARIO.data, 3, {1: "motivo"})
+
+    assert "Jogador 1 era intocável, mas motivo." in texto
+    assert "quem sai está melhor nos últimos 30 dias" in texto
