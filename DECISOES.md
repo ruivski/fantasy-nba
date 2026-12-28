@@ -153,3 +153,15 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Faltar mais ao segundo de dois dias seguidos: ainda não entra.** Faltam mais (12% contra 6% nos dias de medição, 17% contra 5% nos de afinação), mas o ganho na previsão ainda pode ser acaso (o intervalo inclui zero). Voltar a medir em fevereiro.
 - **Jogar sempre bem contra uma equipa: não entra.** Em 758 casos, o que um jogador fez antes contra uma equipa não diz nada sobre o jogo seguinte (correlação de -0,002).
 - **Cuidado:** já usei os mesmos dias de medição para várias escolhas, o que torna os ganhos um pouco otimistas. A prova a sério são as sugestões guardadas a partir de hoje.
+
+## 2026-12-28: aviso diário no GitHub Actions
+- **Alternativa:** Agendador de Tarefas do Windows. Os cookies não saíam do computador, mas só corria com ele ligado.
+- **Testado antes:** a ESPN respondeu a 6 pedidos públicos em 6 feitos do GitHub, sem cookies. Com cookies ainda não foi testado.
+- **Risco aceite:** os cookies ficam nos segredos do GitHub. Se fugirem, mudar a palavra-passe da ESPN e tirá-los de lá.
+- **Hora:** 14h07 de Lisboa, de outubro a abril. O primeiro jogo mais cedo é às 15h e o GitHub atrasa-se mais à hora certa.
+- **Dados:** o `intocaveis.txt` e as sugestões ficam no ramo `dados`, que tem de sair antes de o repositório ser público.
+
+## 2026-12-28: avisar pelo Discord, com uma mensagem por dia no máximo
+- **Alternativas:** Telegram (não uso), ntfy, email e WhatsApp (a via oficial é para empresas, as outras podem bloquear o número).
+- **Só avisa se houver algo a fazer:** troca de 5 pontos ou mais, mudança no cinco de 3 ou mais, ou alguém a passar o limite. Os 5 e os 3 são palpites.
+- **O silêncio não pode querer dizer "avariou":** as falhas também são enviadas, e no primeiro dia de cada semana há sempre mensagem.
