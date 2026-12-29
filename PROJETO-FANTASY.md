@@ -69,7 +69,7 @@ Se isto falhar, para-se aqui e repensa-se o projeto.
 - [ ] Uma mensagem por dia com, no máximo, 3 coisas: lesionado a jogar, titular sem jogo, melhor troca.
 - [ ] Correr sozinho todos os dias, sem o meu computador ligado.
 
-### 2. A parte forte para o CV
+### 2. Previsão e avaliação
 
 - [ ] Guardar o histórico numa base de dados.
 - [ ] Ir buscar os jogos das épocas passadas à parte pública da ESPN, sem login.
@@ -91,7 +91,7 @@ Ao testar com o passado, usar só o que se sabia naquele dia. Senão os resultad
 
 | Parte | Escolha | Porquê |
 |---|---|---|
-| Linguagem | Python | É a linguagem habitual em dados e previsões, e acrescenta algo ao Java, C# e TypeScript do CV |
+| Linguagem | Python | É a linguagem habitual em dados e previsões |
 | Dados da liga | Pedidos nossos à ESPN, com `requests` | Um dado em falta dá erro, em vez de contar como 0 |
 | Histórico de jogos | Parte pública da ESPN | As mesmas estatísticas que já lemos, sem login e sem outra biblioteca |
 | Base de dados | SQLite, depois PostgreSQL se fizer falta | Zero configuração no início |
@@ -106,7 +106,7 @@ Ao testar com o passado, usar só o que se sabia naquele dia. Senão os resultad
 - **Só lê.** O assistente sugere, eu faço a troca na app da ESPN.
 - **Lesões mudam em cima da hora.** A mensagem deve dizer a que horas foram lidos os dados.
 
-## Está pronto para o CV quando
+## Está pronto quando
 
 - corre sozinho há várias semanas;
 - há um número honesto a comparar com as referências, mesmo que não seja brilhante;

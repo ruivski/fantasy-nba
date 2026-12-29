@@ -168,7 +168,7 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 
 ## 2026-12-29: README em inglês e português, a dizer como a IA foi usada
 - **Alternativa:** só em inglês, ou não falar da IA.
-- **Motivo:** o currículo é em inglês, por isso o inglês é o principal. O preço de ter os dois: cada mudança tem de ser feita em ambos. O histórico mostra tudo feito num dia e o Claude como coautor: explica-se no README, não se esconde nem se reescreve.
+- **Motivo:** o inglês é o principal porque chega a mais gente. O preço de ter os dois: cada mudança tem de ser feita em ambos. O histórico mostra tudo feito num dia e o Claude como coautor: explica-se no README, não se esconde nem se reescreve.
 - **Imagens:** o texto é escrito pelo código do projeto, com jogadores e equipas inventados.
 - **O que não se promete:** que dá vantagem. A previsão só é cerca de 1% melhor do que a média da época.
 
