@@ -1,6 +1,6 @@
 # A seguir
 
-**Onde ficámos:** o aviso diário está configurado e uma corrida manual chegou ao Discord. Corre sozinho às 14h07; a primeira vez é a 29/12/2026 e falta confirmar que aconteceu. O README está escrito em inglês e português.
+**Onde ficámos:** o aviso diário passou para o repositório privado `fantasy-nba-privado` e uma corrida manual chegou ao Discord. Corre sozinho às 14h07; a primeira vez é a 29/12/2026 e falta confirmar que aconteceu. O README está escrito em inglês e português.
 
 **Próximo passo (15 minutos):** ler o README em voz alta e corrigir o que não dirias assim numa entrevista.
 
@@ -8,9 +8,9 @@
 
 1. **Pôr o projeto à vista**
    - [ ] README em inglês e português, revisto por mim.
-   - [ ] Passar o aviso, os segredos e o ramo `dados` para um segundo repositório, privado. O aviso atual só se desliga depois de o novo correr bem.
+   - [x] Passar o aviso, os segredos e o ramo `dados` para um segundo repositório, privado.
    - [ ] Rever o que ficaria público: ficheiros, histórico de todos os ramos, texto dos PR e registos do GitHub Actions.
-   - [ ] Tirar daqui o ramo `dados` e tornar este repositório público.
+   - [ ] Tirar daqui o ramo `dados` e os segredos, e tornar este repositório público. Depois, apagar a chave temporária (`CHAVE_DO_CODIGO` no privado e a deploy key neste).
    - Feito quando um amigo abrir o link e disser, sem ajuda, o que o projeto faz.
 2. **Treino de entrevista**, uma pergunta por sessão. A partir daqui entra no currículo.
    - [ ] Os pontos batem certo com a ESPN em 1903 jogos. O que prova e o que não prova?
@@ -23,4 +23,4 @@
 
 Fora do plano: base de dados, Docker, IA, contas de utilizador e afinar mais a previsão.
 
-**A lista de intocáveis do aviso** é a do ramo `dados` no GitHub, não a do computador. Depois de uma troca, atualizar lá.
+**A lista de intocáveis do aviso** é a do repositório `fantasy-nba-privado`, não a do computador. Depois de uma troca, atualizar lá.

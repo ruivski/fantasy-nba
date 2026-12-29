@@ -40,7 +40,7 @@ flowchart LR
 - **Value of a pick-up:** the best week with the new player minus the best week without them. A game that would stay on the bench is worth nothing.
 - **Missing data is an error, never a zero.** A wrong total is harder to notice than a crash.
 
-A scheduled GitHub Actions job runs it once a day during the season. If the program fails, it says so on Discord. On the first day of each week it always sends a message, so a long silence means something is broken.
+A scheduled GitHub Actions job runs it once a day during the season. The job lives in a separate private repository, together with my league's data and the ESPN login. If the program fails, it says so on Discord. On the first day of each week it always sends a message, so a long silence means something is broken.
 
 ## What I measured
 
