@@ -1,13 +1,13 @@
 # A seguir
 
-**Onde ficámos:** o aviso diário está configurado e uma corrida manual chegou ao Discord. Corre sozinho às 14h07; a primeira vez é a 29/12/2026 e falta confirmar que aconteceu. O README em inglês está escrito.
+**Onde ficámos:** o aviso diário está configurado e uma corrida manual chegou ao Discord. Corre sozinho às 14h07; a primeira vez é a 29/12/2026 e falta confirmar que aconteceu. O README está escrito em inglês e português.
 
 **Próximo passo (15 minutos):** ler o README em voz alta e corrigir o que não dirias assim numa entrevista.
 
 ## Plano para o currículo
 
 1. **Pôr o projeto à vista**
-   - [ ] README em inglês, revisto por mim.
+   - [ ] README em inglês e português, revisto por mim.
    - [ ] Passar o aviso, os segredos e o ramo `dados` para um segundo repositório, privado. O aviso atual só se desliga depois de o novo correr bem.
    - [ ] Rever o que ficaria público: ficheiros, histórico de todos os ramos, texto dos PR e registos do GitHub Actions.
    - [ ] Tirar daqui o ramo `dados` e tornar este repositório público.

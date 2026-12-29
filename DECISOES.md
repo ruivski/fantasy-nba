@@ -166,8 +166,8 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Só avisa se houver algo a fazer:** troca de 5 pontos ou mais, mudança no cinco de 3 ou mais, ou alguém a passar o limite. Os 5 e os 3 são palpites.
 - **O silêncio não pode querer dizer "avariou":** as falhas também são enviadas, e no primeiro dia de cada semana há sempre mensagem.
 
-## 2026-12-29: README em inglês, a dizer como a IA foi usada
-- **Alternativa:** README em português, ou não falar da IA.
-- **Motivo:** o currículo é em inglês. O histórico mostra tudo feito num dia e o Claude como coautor: explica-se no README, não se esconde nem se reescreve.
+## 2026-12-29: README em inglês e português, a dizer como a IA foi usada
+- **Alternativa:** só em inglês, ou não falar da IA.
+- **Motivo:** o currículo é em inglês, por isso o inglês é o principal. O preço de ter os dois: cada mudança tem de ser feita em ambos. O histórico mostra tudo feito num dia e o Claude como coautor: explica-se no README, não se esconde nem se reescreve.
 - **Imagens:** o texto é escrito pelo código do projeto, com jogadores e equipas inventados.
 - **O que não se promete:** que dá vantagem. A previsão só é cerca de 1% melhor do que a média da época.

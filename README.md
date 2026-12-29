@@ -1,5 +1,7 @@
 # Fantasy NBA assistant
 
+English | [Português](README.pt.md)
+
 A daily assistant for my private ESPN fantasy basketball league with five friends. It reads my team every day and messages me on Discord only when there is something worth doing.
 
 In fantasy basketball, each of us manages a team of real NBA players and scores points from what they do in real games. Our league has a weekly limit on how many games count, so the hard part is choosing which ones to use.
