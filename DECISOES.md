@@ -171,3 +171,9 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Motivo:** o currículo é em inglês, por isso o inglês é o principal. O preço de ter os dois: cada mudança tem de ser feita em ambos. O histórico mostra tudo feito num dia e o Claude como coautor: explica-se no README, não se esconde nem se reescreve.
 - **Imagens:** o texto é escrito pelo código do projeto, com jogadores e equipas inventados.
 - **O que não se promete:** que dá vantagem. A previsão só é cerca de 1% melhor do que a média da época.
+
+## 2026-12-29: o aviso diário corre num segundo repositório, privado
+- **Alternativa:** manter tudo num só repositório. Privado, ninguém via o código; público, viam-se os intocáveis e as sugestões.
+- **Motivo:** o código pode ser público e os dados não. Além disso, num repositório público o GitHub desliga as tarefas agendadas após 60 dias sem atividade.
+- **Como:** o privado vai buscar o código ao `main` deste, corre-o e guarda lá a sugestão. Enquanto este for privado, usa uma chave temporária que só lê.
+- **Custo:** um erro no `main` chega ao aviso do dia seguinte.

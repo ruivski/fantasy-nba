@@ -40,7 +40,7 @@ flowchart LR
 - **Valor de uma troca:** a melhor semana com o jogador novo menos a melhor semana sem ele. Um jogo que ficava no banco não vale nada.
 - **Um dado em falta é um erro, nunca um zero.** Um total errado é mais difícil de notar do que um programa que para.
 
-Uma tarefa agendada no GitHub Actions corre-o uma vez por dia durante a época. Se o programa falhar, avisa no Discord. No primeiro dia de cada semana manda sempre mensagem, por isso um silêncio longo quer dizer que algo avariou.
+Uma tarefa agendada no GitHub Actions corre-o uma vez por dia durante a época. A tarefa está num repositório privado à parte, com os dados da liga e o acesso à ESPN. Se o programa falhar, avisa no Discord. No primeiro dia de cada semana manda sempre mensagem, por isso um silêncio longo quer dizer que algo avariou.
 
 ## O que medi
 
