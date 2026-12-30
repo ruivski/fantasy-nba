@@ -25,7 +25,7 @@ It only reads from ESPN. I make every move myself.
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     A[ESPN<br>league, schedule, player games] --> B[Check the data<br>and compute points]
     B --> C[Predict points<br>for each game]
     C --> D[Pick the best games<br>that fit the week]

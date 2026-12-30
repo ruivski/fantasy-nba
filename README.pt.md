@@ -25,7 +25,7 @@ Só lê da ESPN. As mudanças na equipa sou sempre eu que as faço.
 ## Como funciona
 
 ```mermaid
-flowchart LR
+flowchart TB
     A[ESPN<br>liga, calendário, jogos] --> B[Verificar os dados<br>e calcular os pontos]
     B --> C[Prever os pontos<br>de cada jogo]
     C --> D[Escolher os melhores<br>jogos da semana]
