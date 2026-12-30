@@ -15,3 +15,7 @@ class ErroLigacao(ErroESPN):
 
 class ErroResposta(ErroESPN):
     """A ESPN respondeu de uma forma que não esperávamos."""
+
+
+class SemAdversario(ErroResposta):
+    """Esta semana não há adversário. É normal nos playoffs."""

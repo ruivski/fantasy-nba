@@ -205,3 +205,13 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Outra conta:** só com um caso por má fase, a diferença sobe para 8 pontos (entre 0 e 15). Não troquei de critério depois de ver o resultado. Voltar a medir em fevereiro.
 - **"É azar, espera" também não entra:** quem manteve os minutos continuou abaixo do normal.
 - **O que ficou:** o olheiro descreve. Só fala em trocar quando a conta da semana já encontrou um livre que dá 5 pontos ou mais no lugar desse jogador.
+
+## 2026-12-30: o duelo da semana mostra pontos, não uma percentagem
+- **Regra combinada antes de medir:** a probabilidade de ganhar só entrava se errasse menos do que uma conta simples (pontos feitos mais a média da época vezes os jogos que faltam).
+- **Medido** nos 27 confrontos fechados até ao dia 62, dia a dia (186 previsões). Com a nota de Brier, em que menos é melhor e uma moeda ao ar dá 0,25: a nossa 0,183, a simples 0,178. Não ganhou, por isso não entra.
+- **Também era confiante demais:** quando dizia 90% ou mais, o favorito ganhava 87% das vezes.
+- **O que ficou:** a diferença de pontos prevista, ao lado do erro médio que ela teve nessa altura da semana (de 105 pontos com 7 dias por jogar até 35 no último). Nesses mesmos confrontos, quando a diferença passava o erro médio, o favorito ganhou 77 em 93; abaixo disso, 61 em 93. A tabela foi feita com os mesmos dados, por isso estes números são otimistas.
+- **O adversário põe sempre o melhor cinco:** a alternativa era ficar com o de hoje, que falha assim que ele mexer. Ninguém conta com contratações.
+- **Lesões na medição:** a ESPN não guarda o estado de cada dia. Contou como fora quem tinha faltado aos 2 últimos jogos da equipa.
+- **Limites:** 27 confrontos são poucos. Em 2 deles, a correção manual do limite mudou o vencedor. Depois de os jogos do dia começarem, o duelo ainda os trata como previsão, e avisa.
+- **Quando aparece:** no aviso, só se já houver mensagem. Não cria mensagens novas.

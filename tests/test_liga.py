@@ -54,6 +54,7 @@ def test_confronto_atual_usa_os_pontos_ao_vivo(semana: Any) -> None:
     assert (confronto.meu.pontos, confronto.meu.jogos) == (Decimal("926.1"), 28)
     assert confronto.meu.limite_atingido is False
     assert (confronto.adversario.pontos, confronto.adversario.jogos) == (Decimal("1197.5"), 29)
+    assert confronto.adversario.pontos_ate_ontem == Decimal("945.8")
     assert confronto.adversario.limite_atingido is True
 
 

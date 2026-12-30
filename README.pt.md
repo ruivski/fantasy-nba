@@ -15,6 +15,7 @@ No fantasy, cada um gere uma equipa de jogadores reais da NBA e ganha pontos com
 - **Cinco:** avisa quando alguém do meu banco devia ser titular hoje.
 - **Contratações:** procura o melhor jogador livre para contratar e quem largar por ele.
 - **Limite de jogos:** conta os jogos das seis equipas e escreve um aviso para o grupo quando uma está prestes a passar o limite. Antes, o gestor da liga contava-os à mão.
+- **Duelo da semana:** os pontos com que devo acabar, contra os do adversário, ao lado do que essa previsão costuma falhar nessa altura da semana.
 - **Olheiro:** umas linhas sobre quem teve uma grande noite e quem está em má fase, e se perdeu minutos. Só sugere uma troca quando as contas da semana já a justificam.
 
 Só lê da ESPN. As mudanças na equipa sou sempre eu que as faço.
@@ -61,6 +62,8 @@ Uma tarefa agendada no GitHub Actions corre-o uma vez por dia durante a época. 
 
 **Uma má fase é razão para largar alguém?** Não o consegui mostrar. Vi 163 casos de jogadores em má fase. Nos cinco jogos seguintes, quem tinha perdido minutos rendeu menos 3% do que quem os manteve, face à média de cada um. Pode ser acaso (intervalo de 95%: de menos 10% a mais 4%), por isso o olheiro descreve a má fase mas não a usa como conselho.
 
+**Consegue dizer a probabilidade de eu ganhar a semana?** Não de forma útil. Repeti 27 confrontos fechados, dia a dia. A percentagem não foi melhor do que uma conta simples com as médias da época (nota de Brier de 0,183 contra 0,178, em que menos é melhor) e era confiante demais. Por isso o duelo mostra a diferença de pontos prevista e o erro habitual dela.
+
 ## Limites
 
 - Ainda não sei se seguir os conselhos ganha mais jogos. A tarefa diária foi configurada a 28 de dezembro de 2026 e guarda cada sugestão antes dos jogos, para eu as avaliar mais tarde.
@@ -86,6 +89,7 @@ Para o usar com uma liga, copia o `.env.example` para `.env` e preenche-o. Os co
 | `uv run fantasy limite` | Os jogos usados por cada equipa |
 | `uv run fantasy plano` | Os meus melhores jogos até ao fim da semana |
 | `uv run fantasy troca` | A melhor contratação de hoje |
+| `uv run fantasy duelo` | Quem deve ganhar a semana e por quanto |
 | `uv run fantasy olheiro` | Como correu a última noite aos meus jogadores |
 | `uv run fantasy aviso` | O aviso de hoje, sem o enviar |
 | `uv run fantasy prova` | Os nossos pontos comparados com os da ESPN |

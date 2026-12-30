@@ -147,6 +147,17 @@ def test_o_olheiro_vem_depois_do_que_ha_a_fazer(monkeypatch: pytest.MonkeyPatch)
     assert "linha 1" in (aviso("9") or "")
 
 
+def test_o_duelo_nao_cria_mensagens_e_vem_antes_do_olheiro() -> None:
+    def aviso(ganho: str, olheiro: list[str]) -> str | None:
+        return escrever_aviso(
+            _troca(ganho), {}, SEM_PAPEIS, None, None, False, olheiro, duelo="**Duelo**"
+        )
+
+    assert aviso("1", []) is None
+    texto = aviso("9", ["título", "linha 1"]) or ""
+    assert texto.index("**Troca") < texto.index("**Duelo") < texto.index("**título")
+
+
 def test_mensagem_longa_corta_o_olheiro_e_nunca_as_acoes() -> None:
     limite = "x" * 1700
     linhas = ["título", "🔥" * 60, "🧊" * 60]  # cada emoji conta por dois no Discord

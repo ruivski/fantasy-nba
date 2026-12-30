@@ -21,6 +21,7 @@ from fantasy_nba.calendario import (
 )
 from fantasy_nba.configuracao import Configuracao, ErroConfiguracao, criar_configuracao
 from fantasy_nba.discord import ErroEnvio, enviar, validar_webhook
+from fantasy_nba.duelo import Duelo, escrever_duelo, prever_lado, titulares_fora
 from fantasy_nba.ecra import (
     descrever_confronto,
     descrever_equipa,
@@ -33,7 +34,7 @@ from fantasy_nba.ecra import (
     descrever_trocas,
     escrever_mensagem_do_limite,
 )
-from fantasy_nba.erros import ErroESPN, ErroResposta
+from fantasy_nba.erros import ErroESPN, ErroResposta, SemAdversario
 from fantasy_nba.espn import (
     ler_calendario,
     ler_historicos,
@@ -44,6 +45,7 @@ from fantasy_nba.espn import (
 from fantasy_nba.historico import Historico, interpretar_historicos
 from fantasy_nba.intocaveis import interpretar_intocaveis, procurar_excecoes
 from fantasy_nba.liga import (
+    Confronto,
     JogadorDoPlantel,
     encontrar_minha_equipa,
     interpretar_confronto,
@@ -97,6 +99,7 @@ def main(argumentos: list[str] | None = None) -> int:
             "mensagem",
             "plano",
             "troca",
+            "duelo",
             "olheiro",
             "aviso",
             "prova",
@@ -107,6 +110,7 @@ def main(argumentos: list[str] | None = None) -> int:
         "mensagem: texto para o grupo, se alguém for passar o limite; "
         "plano: os meus melhores jogos até ao fim da semana; "
         "troca: a melhor contratação de hoje, sem largar os do intocaveis.txt; "
+        "duelo: quem deve ganhar a semana; "
         "olheiro: como correu a última noite aos meus jogadores; "
         "aviso: o que há a fazer hoje; com --enviar, manda para o Discord; "
         "prova: compara os nossos pontos com os da ESPN nos confrontos fechados",
@@ -135,6 +139,8 @@ def main(argumentos: list[str] | None = None) -> int:
             return _mostrar_plano(config)
         if comando == "troca":
             return _mostrar_troca(config)
+        if comando == "duelo":
+            return _mostrar_duelo(config)
         if comando == "olheiro":
             return _mostrar_olheiro(config)
         if comando == "aviso":
@@ -210,6 +216,7 @@ class _Semana:
     calendario: Calendario
     regras: Regras
     minha_equipa: int
+    duelo: Confronto | None  # None: sem adversário esta semana
     momento: datetime
 
 
@@ -225,6 +232,11 @@ def _ler_semana(config: Configuracao) -> _Semana:
     regras = interpretar_regras(liga)
     limite = calcular_limite(calendario, dias, regras.jogos_por_semana)
     equipas = interpretar_equipas(liga, config.epoca)
+    minha_equipa = encontrar_minha_equipa(liga, config.swid)
+    try:
+        duelo = interpretar_confronto(liga, equipas, minha_equipa)
+    except SemAdversario:
+        duelo = None
     usados = interpretar_jogos_usados(liga, confronto)
     contagens = contar_jogos(equipas, usados, calendario, dia, limite)
     return _Semana(
@@ -235,7 +247,8 @@ def _ler_semana(config: Configuracao) -> _Semana:
         dias=dias,
         calendario=calendario,
         regras=regras,
-        minha_equipa=encontrar_minha_equipa(liga, config.swid),
+        minha_equipa=minha_equipa,
+        duelo=duelo,
         momento=momento,
     )
 
@@ -280,13 +293,17 @@ class _Plano:
 
 
 def _fazer_plano(config: Configuracao, semana: _Semana) -> _Plano:
-    minha = next(c for c in semana.contagens if c.equipa.id == semana.minha_equipa)
-    plantel = minha.equipa.plantel
-    papeis = _ler_papeis(config, semana)
+    return _planear(semana, semana.minha_equipa, _ler_papeis(config, semana))
+
+
+def _planear(semana: _Semana, equipa: int, papeis: Papeis) -> _Plano:
+    """Os melhores jogos que faltam a uma equipa, seja a minha ou a do adversário."""
+    contagem = next(c for c in semana.contagens if c.equipa.id == equipa)
+    plantel = contagem.equipa.plantel
     # Quem está no IR não pode jogar sem sair de lá primeiro.
     ativos = [membro for membro in plantel if membro.lugar != "IR"]
     jogos = prever_plantel(ativos, semana.calendario, semana.dias, semana.dia, papeis)
-    por_usar = max(0, semana.limite - minha.usados)
+    por_usar = max(0, semana.limite - contagem.usados)
     escolhidos = escolher_melhores(jogos, semana.regras.lugares, por_usar)
     return _Plano(plantel, papeis, jogos, escolhidos, por_usar)
 
@@ -340,6 +357,29 @@ def _mostrar_troca(config: Configuracao) -> int:
     return 0
 
 
+def _ver_duelo(semana: _Semana, plano: _Plano) -> str | None:
+    if semana.duelo is None:
+        return None
+    meu, adversario = semana.duelo.meu, semana.duelo.adversario
+    dele = _planear(semana, adversario.equipa.id, plano.papeis)
+    dias = tuple(dia for dia in semana.dias if dia >= semana.dia)
+    duelo = Duelo(
+        meu=prever_lado(meu.pontos_ate_ontem, plano.escolhidos),
+        adversario=prever_lado(adversario.pontos_ate_ontem, dele.escolhidos),
+        dias=dias,
+        fora=titulares_fora(dele.plantel, semana.calendario, dias),
+        ja_ha_pontos_hoje=any(lado.pontos != lado.pontos_ate_ontem for lado in (meu, adversario)),
+    )
+    return escrever_duelo(duelo, semana.calendario.data)
+
+
+def _mostrar_duelo(config: Configuracao) -> int:
+    semana = _ler_semana(config)
+    print(_ver_duelo(semana, _fazer_plano(config, semana)) or "Esta semana não tens adversário.")
+    print("\n" + descrever_leitura(semana.dia, semana.momento))
+    return 0
+
+
 def _ver_olheiro(semana: _Semana, plano: _Plano, trocas: list[Troca]) -> list[str]:
     ontem = semana.dia - 1
     historicos = [h for m in plano.plantel if (h := plano.papeis.historico(m.jogador.id))]
@@ -373,6 +413,7 @@ def _preparar_aviso(config: Configuracao) -> str | None:
         ),
         primeiro_dia=semana.dia == semana.dias[0],
         olheiro=_ver_olheiro(semana, plano, trocas),
+        duelo=_ver_duelo(semana, plano),
     )
 
 

@@ -15,6 +15,7 @@ In fantasy basketball, each of us manages a team of real NBA players and scores 
 - **Lineup:** tells me when someone on my bench should be starting today.
 - **Pick-ups:** finds the best free agent to add, and who to drop for them.
 - **Game limit:** counts the games of all six teams and writes a warning for our group chat when one is about to go over. The league manager used to count them by hand.
+- **Weekly duel:** the points I am expected to finish with, against my opponent, next to how wrong that forecast usually is at that point of the week.
 - **Scout:** a few lines on who had a great night and who is in a slump, and whether they lost minutes. It only suggests a swap when the numbers for the week already support it.
 
 It only reads from ESPN. I make every move myself.
@@ -61,6 +62,8 @@ That is about 1% better than the season average. It is also a little optimistic:
 
 **Is a slump a reason to drop someone?** I could not show it. I looked at 163 cases of a player in a slump. In the next five games, those who had lost minutes scored 3% less than those who had not, compared with their own averages. That could be chance (95% interval: 10% less to 4% more), so the scout describes a slump but doesn't use it as advice.
 
+**Can it give me a chance of winning the week?** Not a good one. I replayed 27 finished matchups day by day. The percentage was no better than a simple sum with season averages (Brier score 0.183 against 0.178, lower is better), and it was overconfident. So the duel shows the expected point difference and its usual error instead.
+
 ## Limits
 
 - I can't say yet whether following the advice wins more games. The daily job was set up on 28 December 2026, and it saves every suggestion before the games so I can check them later.
@@ -86,6 +89,7 @@ To use it with a league, copy `.env.example` to `.env` and fill it in. The ESPN 
 | `uv run fantasy limite` | Games used by each team |
 | `uv run fantasy plano` | My best games until the end of the week |
 | `uv run fantasy troca` | The best pick-up today |
+| `uv run fantasy duelo` | Who should win the week, and by how much |
 | `uv run fantasy olheiro` | How my players did last night |
 | `uv run fantasy aviso` | Today's alert, without sending it |
 | `uv run fantasy prova` | Our points compared with ESPN's |
