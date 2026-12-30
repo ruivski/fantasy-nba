@@ -4,6 +4,7 @@ from collections.abc import Callable, Mapping, Sequence
 from datetime import date, datetime
 from decimal import Decimal
 
+from fantasy_nba.calendario import DIAS_DA_SEMANA
 from fantasy_nba.liga import Confronto, Equipa, Jogador, JogadorDoPlantel, JogadorLivre
 from fantasy_nba.limite import ContagemDaEquipa
 from fantasy_nba.melhores import JogoEscolhido, JogoPossivel
@@ -13,7 +14,6 @@ from fantasy_nba.regras import LUGARES, Regras
 from fantasy_nba.trocas import Troca
 
 EFEITO_A_MOSTRAR = Decimal("0.02")  # abaixo de 2% o adversário é normal
-DIAS_DA_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
 ESTADOS = {
     "ACTIVE": "",
     "OUT": "fora",

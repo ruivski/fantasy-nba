@@ -87,7 +87,7 @@ Ao testar com o passado, usar só o que se sabia naquele dia. Senão os resultad
 Por esta ordem. Se o tempo faltar, corta-se pelo fim.
 
 - [x] Olheiro: quem teve uma grande noite e quem está em má fase.
-- [ ] Duelo da semana: probabilidade de ganhar e os pontos fracos do adversário.
+- [x] Duelo da semana: diferença de pontos prevista e os pontos fracos do adversário. A probabilidade de ganhar foi medida e ficou de fora (ver `DECISOES.md`).
 - [ ] Página com o duelo, o olheiro e o conselho do dia. A versão pública usa uma liga inventada.
 - [ ] Radar de jogadores livres e pontos que ficaram no banco.
 - [ ] Plano das contratações da semana, com o que se perde nas semanas seguintes.

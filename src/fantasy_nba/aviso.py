@@ -62,8 +62,12 @@ def escrever_aviso(
     mensagem_do_limite: str | None,
     primeiro_dia: bool,
     olheiro: Sequence[str] = (),
+    duelo: str | None = None,
 ) -> str | None:
-    """Primeiro o que há a fazer. O olheiro vem no fim e é o único que se corta."""
+    """Primeiro o que há a fazer, depois o duelo. O olheiro vem no fim e é o único que se corta.
+
+    O duelo não cria mensagens: só entra quando já há uma.
+    """
     partes: list[str] = []
     if cinco:
         partes.append(_escrever_cinco(cinco))
@@ -79,6 +83,8 @@ def escrever_aviso(
         partes.append("Hoje não tens nada a fazer.")
     if not partes:
         return None
+    if duelo:
+        partes.append(duelo)
     return _juntar_olheiro("\n\n".join(partes), olheiro)
 
 

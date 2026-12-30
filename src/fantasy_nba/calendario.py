@@ -8,6 +8,7 @@ from fantasy_nba.campos import ler_inteiro, ler_lista, ler_objeto
 from fantasy_nba.erros import ErroResposta
 
 DIAS_POR_SEMANA = 7
+DIAS_DA_SEMANA = ("Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo")
 # Os jogos começam entre as 17h e as 5h UTC. Recuar 10 horas dá a data nos Estados Unidos.
 RECUO_PARA_DATA_LOCAL = timedelta(hours=10)
 

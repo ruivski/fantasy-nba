@@ -12,7 +12,7 @@ from fantasy_nba.campos import (
     ler_texto,
     tem_valor,
 )
-from fantasy_nba.erros import ErroResposta
+from fantasy_nba.erros import ErroResposta, SemAdversario
 from fantasy_nba.regras import JOGOS_FEITOS, LUGARES, POSICAO_POSTE, TODOS_OS_LUGARES
 
 POSICOES = ("PG", "SG", "SF", "PF", "C")
@@ -65,7 +65,8 @@ class Lado:
     """Uma das duas equipas de um confronto."""
 
     equipa: Equipa
-    pontos: Decimal
+    pontos: Decimal  # com os jogos de hoje
+    pontos_ate_ontem: Decimal
     jogos: int
     limite_atingido: bool
 
@@ -151,7 +152,7 @@ def interpretar_confronto(
         if minha_equipa not in [lado.equipa.id for lado in lados]:
             continue
         if len(lados) != 2:
-            raise ErroResposta(f"não tens adversário no confronto {numero}")
+            raise SemAdversario(f"não tens adversário no confronto {numero}")
         meu, adversario = sorted(lados, key=lambda lado: lado.equipa.id != minha_equipa)
         return Confronto(numero=numero, meu=meu, adversario=adversario)
     raise ErroResposta(f"a tua equipa não aparece no confronto {numero}")
@@ -249,6 +250,7 @@ def _ler_lado(dados: dict[str, object], equipas: dict[int, Equipa]) -> Lado:
     return Lado(
         equipa=equipas[numero],
         pontos=ler_decimal(dados, "totalPointsLive" if ao_vivo else "totalPoints"),
+        pontos_ate_ontem=ler_decimal(dados, "totalPoints"),
         jogos=jogos,
         limite_atingido=limite_atingido,
     )

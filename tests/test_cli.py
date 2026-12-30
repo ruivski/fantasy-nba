@@ -6,7 +6,7 @@ import pytest
 
 from fantasy_nba import cli
 from fantasy_nba.cli import main
-from fantasy_nba.erros import ErroAcesso
+from fantasy_nba.erros import ErroAcesso, SemAdversario
 
 
 def test_sem_env_devolve_erro(
@@ -126,6 +126,37 @@ def test_plano_mostra_os_melhores_jogos_que_faltam(
     ecra = capsys.readouterr().out
     assert "de 12 por usar" in ecra
     assert "Domingo 27/12" in ecra
+
+
+def test_duelo_nao_conta_os_jogos_de_hoje_duas_vezes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # Com o limite atingido, só ficam os pontos até ontem: os de hoje estão nos campos "Live".
+    _preparar_limite(monkeypatch, tmp_path, usados=34)
+
+    # A minha equipa gravada tem 752,85 até ontem e 926,10 com os de hoje.
+    assert main(["duelo"]) == 0
+    ecra = capsys.readouterr().out
+    assert "Tu 753, adversário" in ecra
+    assert "ainda contam como previsão" in ecra
+
+
+def test_sem_adversario_o_aviso_continua_a_sair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _preparar_envio(monkeypatch, tmp_path)
+    assert main(["aviso"]) == 0
+    com_adversario = capsys.readouterr().out
+    assert "**Duelo da semana" in com_adversario
+
+    def sem_adversario(*_: object) -> None:
+        raise SemAdversario("não tens adversário")
+
+    monkeypatch.setattr(cli, "interpretar_confronto", sem_adversario)
+    assert main(["aviso"]) == 0
+    sem = capsys.readouterr().out
+    assert "**Duelo" not in sem
+    assert sem.split("\n")[0] == com_adversario.split("\n")[0]
 
 
 def test_troca_respeita_os_intocaveis_e_guarda_a_sugestao(
