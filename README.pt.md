@@ -10,6 +10,8 @@ No fantasy, cada um gere uma equipa de jogadores reais da NBA e ganha pontos com
 
 *Texto escrito pelo programa, com jogadores e equipas inventados.*
 
+**[Ver uma semana de exemplo](https://ruivski.github.io/fantasy-nba/)**, com uma liga inventada.
+
 ## O que faz
 
 - **Cinco:** avisa quando alguém do meu banco devia ser titular hoje.
@@ -96,6 +98,8 @@ Para o usar com uma liga, copia o `.env.example` para `.env` e preenche-o. Os co
 
 `troca`, `olheiro` e `aviso` também precisam de um ficheiro `intocaveis.txt`, com um nome por linha: os jogadores que nunca quero largar.
 
+A página de exemplo está em `web/` e precisa do [Node.js](https://nodejs.org/) 24: `npm ci` e depois `npm run dev`. Só mostra um ficheiro de dados; as contas ficam todas no Python.
+
 ## Como a IA foi usada
 
 O Claude Code escreveu quase todo o código e aparece como coautor na maioria dos commits. A primeira versão foi feita num só dia, 28 de dezembro de 2026, e é por isso que o histórico está tão concentrado.
@@ -104,4 +108,4 @@ A minha parte foi escolher o problema, tomar as decisões e testar o resultado n
 
 ## Feito com
 
-Python 3.14, só com `requests` e `python-dotenv` como dependências para correr. Cada pull request é verificado com pytest, mypy em modo estrito e ruff.
+Python 3.14, só com `requests` e `python-dotenv` como dependências para correr. A página usa React, TypeScript e Vite. Cada pull request é verificado com pytest, mypy em modo estrito e ruff.
