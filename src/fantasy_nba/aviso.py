@@ -18,6 +18,15 @@ OLHEIRO_TODOS_OS_DIAS = True
 
 
 @dataclass(frozen=True)
+class Acao:
+    """Uma coisa a fazer hoje. O Discord e a página mostram as mesmas."""
+
+    titulo: str
+    detalhes: tuple[str, ...] = ()
+    copiar: str | None = None  # texto pronto a colar no grupo
+
+
+@dataclass(frozen=True)
 class CincoDeHoje:
     """Só existe quando mudar o cinco compensa."""
 
@@ -54,6 +63,23 @@ def comparar_cinco(
     return CincoDeHoje(de_hoje, entram, saem, ganho)
 
 
+def preparar_acoes(
+    melhor: Troca | None,
+    excecoes: Mapping[int, str],
+    papeis: Papeis,
+    cinco: CincoDeHoje | None,
+    mensagem_do_limite: str | None,
+) -> list[Acao]:
+    acoes: list[Acao] = []
+    if cinco:
+        acoes.append(_descrever_cinco(cinco))
+    if melhor and melhor.ganho >= GANHO_PARA_AVISAR:
+        acoes.append(_descrever_troca(melhor, excecoes, papeis))
+    if mensagem_do_limite:
+        acoes.append(Acao("Limite de jogos: cola isto no grupo", copiar=mensagem_do_limite))
+    return acoes
+
+
 def escrever_aviso(
     melhor: Troca | None,
     excecoes: Mapping[int, str],
@@ -68,14 +94,8 @@ def escrever_aviso(
 
     O duelo não cria mensagens: só entra quando já há uma.
     """
-    partes: list[str] = []
-    if cinco:
-        partes.append(_escrever_cinco(cinco))
-    if melhor and melhor.ganho >= GANHO_PARA_AVISAR:
-        partes.append(_escrever_troca(melhor, excecoes, papeis))
-    if mensagem_do_limite:
-        # Em bloco de código, o Discord mostra os asteriscos do WhatsApp e dá para copiar.
-        partes.append(f"**Limite de jogos: cola isto no grupo**\n```\n{mensagem_do_limite}\n```")
+    acoes = preparar_acoes(melhor, excecoes, papeis, cinco, mensagem_do_limite)
+    partes = [_escrever_acao(acao) for acao in acoes]
     if not partes and primeiro_dia:
         # Uma vez por semana diz que está vivo: o silêncio não pode querer dizer "avariou".
         partes.append("Semana nova. Está tudo a funcionar e hoje não tens nada a fazer.")
@@ -106,31 +126,35 @@ def _tamanho(texto: str) -> int:
     return len(texto.encode("utf-16-le")) // 2
 
 
-def _escrever_cinco(cinco: CincoDeHoje) -> str:
-    linhas = [f"**Muda o cinco de hoje: +{cinco.ganho:.0f} pontos esperados**"]
-    linhas += [
+def _escrever_acao(acao: Acao) -> str:
+    linhas = [f"**{acao.titulo}**", *acao.detalhes]
+    if acao.copiar:
+        # Em bloco de código, o Discord mostra os asteriscos do WhatsApp e dá para copiar.
+        linhas.append(f"```\n{acao.copiar}\n```")
+    return "\n".join(linhas)
+
+
+def _descrever_cinco(cinco: CincoDeHoje) -> Acao:
+    linhas = [
         f"{escolhido.lugar}: {escolhido.jogo.nome}" + _entra(escolhido, cinco.entram)
         for escolhido in cinco.escolhidos
     ]
     if cinco.saem:
         linhas.append(f"Para o banco: {', '.join(jogador.nome for jogador in cinco.saem)}")
-    return "\n".join(linhas)
+    return Acao(f"Muda o cinco de hoje: +{cinco.ganho:.0f} pontos esperados", tuple(linhas))
 
 
 def _entra(escolhido: JogoEscolhido, entram: Collection[int]) -> str:
     return " ← está no banco" if escolhido.jogo.jogador in entram else ""
 
 
-def _escrever_troca(troca: Troca, excecoes: Mapping[int, str], papeis: Papeis) -> str:
+def _descrever_troca(troca: Troca, excecoes: Mapping[int, str], papeis: Papeis) -> Acao:
     sai = f"sai {troca.sai.nome}" if troca.sai else "tens uma vaga"
-    linhas = [
-        f"**Troca: entra {troca.entra.nome}, {sai}**",
-        f"+{troca.ganho:.1f} pontos esperados até ao fim da semana",
-    ]
+    linhas = [f"+{troca.ganho:.1f} pontos esperados até ao fim da semana"]
     papel = papeis.papel(troca.entra.id)
     for colega in papel.colegas_fora if papel else ():
         volta = f", volta prevista {colega.regresso:%d/%m}" if colega.regresso else ""
         linhas.append(f"Atenção: tem jogado sem {colega.nome}{volta}")
     if troca.sai and troca.sai.id in excecoes:
         linhas.append(f"{troca.sai.nome} era intocável, mas {excecoes[troca.sai.id]}")
-    return "\n".join(linhas)
+    return Acao(f"Troca: entra {troca.entra.nome}, {sai}", tuple(linhas))
