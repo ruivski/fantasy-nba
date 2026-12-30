@@ -229,3 +229,22 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Só dados inventados em público:** a minha semana ficará em `minha-semana.json`, que o Git ignora e o travão de push recusa.
 - **Bibliotecas:** React, TypeScript e Vite. Sem biblioteca de gráficos nem letras de outros sites: a página não faz pedidos a terceiros.
 - **Link privado com a minha liga:** adiado. Precisava de outro serviço, com login e com os dados da liga lá dentro.
+
+## 2026-12-30: o Discord e a página usam as mesmas ações
+- **Como:** o `aviso.py` prepara cada ação com título e detalhes. O Discord escreve-as como texto e o `fantasy exportar` põe-nas no ficheiro da página.
+- **Alternativa:** a página interpretar o texto do Discord. Mexia em menos código, mas partia-se sempre que uma frase mudasse.
+- **Verificado:** os testes que já havia para o aviso passaram sem alterações.
+- **O dia de hoje conta como previsão:** a ESPN já envia os pontos de hoje, mas a meio dos jogos. O duelo também só usa os pontos até ontem.
+- **Semana sem adversário:** o comando avisa e não escreve nada. Adaptar a página aos playoffs fica para quando for preciso.
+
+## 2026-12-30: a minha liga nunca entra na página pública
+- **Como:** a página só procura o `minha-semana.json` em desenvolvimento. Se ele aparecesse na versão a publicar, não compilava. O Git e o travão de push já o recusavam.
+- **Verificado:** com o ficheiro real na pasta, nenhum dos nomes dele apareceu na versão compilada.
+
+## 2026-12-30: a página passa a abrir com uma camisola
+- **Substitui** o campo com bolas, do mesmo dia. As bolas contavam jogos, não pontos, o adversário quase não aparecia e o que fazer hoje ficava escondido num painel.
+- **Porquê uma camisola:** é o prémio da liga. Leva o nome de quem vai à frente e, como número, os pontos de vantagem.
+- **Ordem:** quem deve ganhar, o que fazer hoje, a noite anterior, a semana dia a dia e o limite de jogos.
+- **Barras em pontos para as duas equipas:** cheias se já contaram, às riscas se são previsão. Assim não depende só da cor.
+- **A faixa do duelo** mostra o erro médio à volta da diferença prevista. Se passa o meio, está em aberto.
+- **Algarismos desenhados por nós:** são iguais em todos os aparelhos e não é preciso descarregar um tipo de letra.

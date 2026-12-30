@@ -92,13 +92,14 @@ To use it with a league, copy `.env.example` to `.env` and fill it in. The ESPN 
 | `uv run fantasy plano` | My best games until the end of the week |
 | `uv run fantasy troca` | The best pick-up today |
 | `uv run fantasy duelo` | Who should win the week, and by how much |
+| `uv run fantasy exportar` | Writes my real week for the page, on this computer only |
 | `uv run fantasy olheiro` | How my players did last night |
 | `uv run fantasy aviso` | Today's alert, without sending it |
 | `uv run fantasy prova` | Our points compared with ESPN's |
 
 `troca`, `olheiro` and `aviso` also need a file called `intocaveis.txt`, with one name per line: the players I never want to drop.
 
-The example page is in `web/` and needs [Node.js](https://nodejs.org/) 24: `npm ci`, then `npm run dev`. It only shows a data file; all the calculations stay in Python.
+The example page is in `web/` and needs [Node.js](https://nodejs.org/) 24: `npm ci`, then `npm run dev`. After `fantasy exportar`, `npm run dev` shows the real league; the published page always uses the invented one. It only shows a data file; all the calculations stay in Python.
 
 ## How AI was used
 
