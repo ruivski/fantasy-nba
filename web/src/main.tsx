@@ -7,8 +7,8 @@ import { Pagina } from "./Pagina";
 import type { Semana } from "./semana";
 
 async function escolherSemana(): Promise<Semana> {
-  // Só em desenvolvimento: ao publicar, este bloco desaparece e fica o exemplo.
-  if (import.meta.env.DEV) {
+  // Na versão pública, este bloco desaparece ao compilar e fica o exemplo.
+  if (import.meta.env.DEV || import.meta.env.MODE === "privada") {
     const [minha] = Object.values(
       import.meta.glob<Semana>("./minha-semana.json", { import: "default" }),
     );
