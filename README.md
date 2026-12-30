@@ -2,7 +2,7 @@
 
 English | [Português](README.pt.md)
 
-A daily assistant for my private ESPN fantasy basketball league with five friends. It reads my team every day and messages me on Discord only when there is something worth doing.
+A daily assistant for my private ESPN fantasy basketball league with five friends. It reads my team every day and messages me on Discord with what is worth doing and how my players did the night before.
 
 In fantasy basketball, each of us manages a team of real NBA players and scores points from what they do in real games. Our league has a weekly limit on how many games count, so the hard part is choosing which ones to use.
 
@@ -15,6 +15,7 @@ In fantasy basketball, each of us manages a team of real NBA players and scores 
 - **Lineup:** tells me when someone on my bench should be starting today.
 - **Pick-ups:** finds the best free agent to add, and who to drop for them.
 - **Game limit:** counts the games of all six teams and writes a warning for our group chat when one is about to go over. The league manager used to count them by hand.
+- **Scout:** a few lines on who had a great night and who is in a slump, and whether they lost minutes. It only suggests a swap when the numbers for the week already support it.
 
 It only reads from ESPN. I make every move myself.
 
@@ -58,6 +59,8 @@ That is about 1% better than the season average. It is also a little optimistic:
 
 **Does the limit warning work?** Replayed on those nine weeks, it caught all 8 times a team went over and gave 4 false alarms. The replay used each day's final lineup, so real use may miss more.
 
+**Is a slump a reason to drop someone?** I could not show it. I looked at 163 cases of a player in a slump. In the next five games, those who had lost minutes scored 3% less than those who had not, compared with their own averages. That could be chance (95% interval: 10% less to 4% more), so the scout describes a slump but doesn't use it as advice.
+
 ## Limits
 
 - I can't say yet whether following the advice wins more games. The daily job was set up on 28 December 2026, and it saves every suggestion before the games so I can check them later.
@@ -83,10 +86,11 @@ To use it with a league, copy `.env.example` to `.env` and fill it in. The ESPN 
 | `uv run fantasy limite` | Games used by each team |
 | `uv run fantasy plano` | My best games until the end of the week |
 | `uv run fantasy troca` | The best pick-up today |
+| `uv run fantasy olheiro` | How my players did last night |
 | `uv run fantasy aviso` | Today's alert, without sending it |
 | `uv run fantasy prova` | Our points compared with ESPN's |
 
-`troca` and `aviso` also need a file called `intocaveis.txt`, with one name per line: the players I never want to drop.
+`troca`, `olheiro` and `aviso` also need a file called `intocaveis.txt`, with one name per line: the players I never want to drop.
 
 ## How AI was used
 

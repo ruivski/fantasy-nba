@@ -131,6 +131,34 @@ def test_so_ha_mensagem_quando_ha_algo_a_fazer() -> None:
     assert "Está tudo a funcionar" not in (_aviso(ganho="9", primeiro_dia=True) or "")
 
 
+def test_o_olheiro_vem_depois_do_que_ha_a_fazer(monkeypatch: pytest.MonkeyPatch) -> None:
+    def aviso(ganho: str) -> str | None:
+        return escrever_aviso(
+            _troca(ganho), {}, SEM_PAPEIS, None, None, False, ["título", "linha 1", "l 2"]
+        )
+
+    com_troca, sem_nada = aviso("9") or "", aviso("1") or ""
+    assert com_troca.index("**Troca") < com_troca.index("**título**")
+    assert com_troca.endswith("\nlinha 1\nl 2")
+    assert sem_nada.startswith("Hoje não tens nada a fazer.")
+
+    monkeypatch.setattr("fantasy_nba.aviso.OLHEIRO_TODOS_OS_DIAS", False)
+    assert aviso("1") is None
+    assert "linha 1" in (aviso("9") or "")
+
+
+def test_mensagem_longa_corta_o_olheiro_e_nunca_as_acoes() -> None:
+    limite = "x" * 1700
+    linhas = ["título", "🔥" * 60, "🧊" * 60]  # cada emoji conta por dois no Discord
+
+    texto = escrever_aviso(_troca("9"), {}, SEM_PAPEIS, None, limite, False, linhas) or ""
+
+    assert "**Troca" in texto
+    assert limite in texto
+    assert linhas[1] in texto
+    assert linhas[2] not in texto
+
+
 def test_junta_tudo_numa_so_mensagem() -> None:
     texto = _aviso(ganho="9", limite="⚠️ *Limite de jogos*") or ""
 

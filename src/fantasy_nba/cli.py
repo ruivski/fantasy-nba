@@ -12,7 +12,7 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
-from fantasy_nba.aviso import comparar_cinco, escrever_aviso
+from fantasy_nba.aviso import GANHO_PARA_AVISAR, comparar_cinco, escrever_aviso
 from fantasy_nba.calendario import (
     Calendario,
     dias_do_confronto,
@@ -60,6 +60,7 @@ from fantasy_nba.limite import (
     interpretar_jogos_usados,
 )
 from fantasy_nba.melhores import JogoEscolhido, JogoPossivel, escolher_melhores
+from fantasy_nba.olheiro import escrever_olheiro, observar
 from fantasy_nba.papel import Papeis
 from fantasy_nba.previsao import prever_plantel
 from fantasy_nba.prova import (
@@ -96,6 +97,7 @@ def main(argumentos: list[str] | None = None) -> int:
             "mensagem",
             "plano",
             "troca",
+            "olheiro",
             "aviso",
             "prova",
         ],
@@ -105,6 +107,7 @@ def main(argumentos: list[str] | None = None) -> int:
         "mensagem: texto para o grupo, se alguém for passar o limite; "
         "plano: os meus melhores jogos até ao fim da semana; "
         "troca: a melhor contratação de hoje, sem largar os do intocaveis.txt; "
+        "olheiro: como correu a última noite aos meus jogadores; "
         "aviso: o que há a fazer hoje; com --enviar, manda para o Discord; "
         "prova: compara os nossos pontos com os da ESPN nos confrontos fechados",
     )
@@ -132,6 +135,8 @@ def main(argumentos: list[str] | None = None) -> int:
             return _mostrar_plano(config)
         if comando == "troca":
             return _mostrar_troca(config)
+        if comando == "olheiro":
+            return _mostrar_olheiro(config)
         if comando == "aviso":
             return _mostrar_aviso(config)
         if comando == "prova":
@@ -335,6 +340,25 @@ def _mostrar_troca(config: Configuracao) -> int:
     return 0
 
 
+def _ver_olheiro(semana: _Semana, plano: _Plano, trocas: list[Troca]) -> list[str]:
+    ontem = semana.dia - 1
+    historicos = [h for m in plano.plantel if (h := plano.papeis.historico(m.jogador.id))]
+    linhas = escrever_olheiro(observar(historicos, ontem), trocas, GANHO_PARA_AVISAR, ontem)
+    # Com a data: um aviso atrasado até de madrugada ainda fala da noite anterior.
+    titulo = f"Olheiro: noite de {semana.calendario.data(ontem):%d/%m}"
+    return [titulo, *linhas] if linhas else []
+
+
+def _mostrar_olheiro(config: Configuracao) -> int:
+    semana = _ler_semana(config)
+    plano = _fazer_plano(config, semana)
+    trocas, _ = _procurar_trocas(config, semana, plano)
+    linhas = _ver_olheiro(semana, plano, trocas)
+    print("\n".join(linhas) or "Na última noite não jogou ninguém teu com jogos suficientes.")
+    print("\n" + descrever_leitura(semana.dia, semana.momento))
+    return 0
+
+
 def _preparar_aviso(config: Configuracao) -> str | None:
     semana = _ler_semana(config)
     plano = _fazer_plano(config, semana)
@@ -348,6 +372,7 @@ def _preparar_aviso(config: Configuracao) -> str | None:
             semana.contagens, semana.confronto, semana.limite, semana.momento
         ),
         primeiro_dia=semana.dia == semana.dias[0],
+        olheiro=_ver_olheiro(semana, plano, trocas),
     )
 
 
