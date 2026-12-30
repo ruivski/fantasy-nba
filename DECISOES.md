@@ -248,3 +248,16 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Barras em pontos para as duas equipas:** cheias se já contaram, às riscas se são previsão. Assim não depende só da cor.
 - **A faixa do duelo** mostra o erro médio à volta da diferença prevista. Se passa o meio, está em aberto.
 - **Algarismos desenhados por nós:** são iguais em todos os aparelhos e não é preciso descarregar um tipo de letra.
+
+## 2026-12-30: a minha liga no telemóvel, num site privado do Vercel
+- **Substitui** o adiamento do link privado, do mesmo dia. Uma página que só abre no computador acabava por ser pouco usada.
+- **O login é do serviço, não nosso:** escrever um login próprio era mais código e mais risco para uma só pessoa.
+- **Alternativas:** o Cloudflare Access também é grátis e deixa entrar amigos por email, mas pede dados de pagamento e dá mais trabalho a configurar. No GitHub Pages, uma página privada exige um plano de empresa. Aceder ao meu computador à distância obrigava a tê-lo sempre ligado.
+- **Medido com a liga inventada, antes de haver dados reais:** com a proteção em "All Deployments", os 3 endereços mandam para o login, e os ficheiros internos também. A opção normal pode deixar o endereço principal aberto.
+- **Custo:** os nomes da liga passam a estar num serviço externo, atrás do login.
+- **Ainda sem publicação automática:** vai depender da tarefa diária, que se atrasa horas. Primeiro resolve-se o horário.
+
+## 2026-12-30: duas versões da página, e cada uma recusa os dados da outra
+- **Como:** `npm run build` faz a pública e `npm run build:privada` a que leva a minha liga. A pública não compila com os dados reais, e a privada não compila sem eles.
+- **Alternativa:** uma só versão que descarrega os dados ao abrir. Era mais simples, mas um engano na configuração chegava para os pôr no site público.
+- **Verificado:** os dois erros, provocados de propósito. A pasta da versão privada é ignorada pelo Git e recusada pelo travão de push.
