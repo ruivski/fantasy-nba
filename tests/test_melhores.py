@@ -1,5 +1,6 @@
 import random
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 from itertools import combinations, permutations
@@ -127,3 +128,31 @@ def test_pontos_esperados(estado: str, media: int | None, pontos: list[int]) -> 
 
     assert [jogo.dia for jogo in jogos] == [2, 4]
     assert [jogo.pontos for jogo in jogos] == pontos
+
+
+def test_quem_ja_esta_a_jogar_fica_onde_esta() -> None:
+    # O 2 é melhor, mas o jogo do 1 já começou. O dia 1 conta todo, mesmo a passar o limite.
+    jogos = [
+        replace(_jogo(1, 10, "UTIL"), fixo=True),
+        _jogo(2, 50, "UTIL"),
+        _jogo(2, 40, "UTIL", dia=2),
+    ]
+
+    um_por_usar = escolher_melhores(jogos, {"UTIL": 1}, limite=1)
+    dois_por_usar = escolher_melhores(jogos, {"UTIL": 1}, limite=2)
+
+    assert [(e.jogo.jogador, e.jogo.dia) for e in um_por_usar] == [(1, 1)]
+    assert [(e.jogo.jogador, e.jogo.dia) for e in dois_por_usar] == [(1, 1), (2, 2)]
+    assert escolher_melhores(jogos, {"UTIL": 1}, limite=0) == []
+
+
+def test_fixo_que_nao_jogou_ocupa_o_lugar_mas_nao_gasta_um_jogo() -> None:
+    jogos = [
+        replace(_jogo(1, 0, "UTIL"), fixo=True),
+        _jogo(2, 50, "UTIL"),
+        _jogo(2, 40, "UTIL", dia=2),
+    ]
+
+    escolhidos = escolher_melhores(jogos, {"UTIL": 1}, limite=1)
+
+    assert [(e.jogo.jogador, e.jogo.dia) for e in escolhidos] == [(2, 2)]
