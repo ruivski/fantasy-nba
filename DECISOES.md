@@ -177,3 +177,10 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Motivo:** o código pode ser público e os dados não. Além disso, num repositório público o GitHub desliga as tarefas agendadas após 60 dias sem atividade.
 - **Como:** o privado vai buscar o código ao `main` deste, corre-o e guarda lá a sugestão. Enquanto este for privado, usa uma chave temporária que só lê.
 - **Custo:** um erro no `main` chega ao aviso do dia seguinte.
+
+## 2026-12-30: não mexer em quem já começou a jogar
+- **O que aconteceu:** um aviso às 3h25 mandou pôr no cinco um jogador com o jogo já começado. Com os atrasos do GitHub, podia repetir-se.
+- **Como:** a ESPN diz que jogadores já não podem mudar de lugar (`lineupLocked`). Os titulares ficam onde estão e quem ficou no banco já não entra nesse dia.
+- **Alternativa:** comparar as horas dos jogos com o relógio. Falha se um jogo for adiado.
+- **Verificado:** numa noite, o campo estava ligado nos 50 jogadores das 6 equipas com jogo já começado e desligado nos 34 sem jogo.
+- **Por confirmar:** um dia com alguns jogos já começados e outros ainda não.

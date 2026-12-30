@@ -39,6 +39,7 @@ class JogadorDoPlantel:
     lugar: str
     largavel: bool  # a ESPN não deixa largar algumas estrelas
     bloqueado: bool  # já houve jogos hoje: as mudanças no plantel só contam amanhã
+    jogo_comecou: bool  # o dele, hoje: já não pode mudar de lugar
 
     @property
     def titular(self) -> bool:
@@ -167,6 +168,7 @@ def _ler_jogador_do_plantel(entrada: object, epoca: int) -> JogadorDoPlantel:
         lugar=lugar,
         largavel=ler_booleano(entrada, "playerPoolEntry", "player", "droppable"),
         bloqueado=ler_booleano(entrada, "playerPoolEntry", "rosterLocked"),
+        jogo_comecou=ler_booleano(entrada, "playerPoolEntry", "lineupLocked"),
     )
 
 

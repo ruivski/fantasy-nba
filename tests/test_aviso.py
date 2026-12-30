@@ -1,16 +1,18 @@
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
 import pytest
 import requests
 
-from fantasy_nba.aviso import comparar_cinco, escrever_aviso
+from fantasy_nba.aviso import CincoDeHoje, comparar_cinco, escrever_aviso
 from fantasy_nba.calendario import Calendario
 from fantasy_nba.configuracao import ErroConfiguracao
 from fantasy_nba.discord import ErroEnvio, enviar, validar_webhook
 from fantasy_nba.liga import Jogador, JogadorDoPlantel
 from fantasy_nba.melhores import JogoPossivel, escolher_melhores
 from fantasy_nba.papel import Papeis
+from fantasy_nba.previsao import prever_plantel
 from fantasy_nba.trocas import Troca
 
 HOJE = 1
@@ -29,7 +31,7 @@ def _membro(numero: int, lugar: str) -> JogadorDoPlantel:
         equipa_nba=1,
         media=Decimal(20),
     )
-    return JogadorDoPlantel(jogador, lugar, largavel=True, bloqueado=False)
+    return JogadorDoPlantel(jogador, lugar, largavel=True, bloqueado=False, jogo_comecou=False)
 
 
 def _jogo(numero: int, pontos: int, dia: int = HOJE) -> JogoPossivel:
@@ -79,6 +81,45 @@ def test_nao_incomoda_por_mudancas_que_nao_valem_a_pena(lugar_do_2: str, pontos_
     escolhidos = escolher_melhores(jogos, {"UTIL": 1}, 5)
 
     assert comparar_cinco(plantel, jogos, escolhidos, HOJE) is None
+
+
+@pytest.mark.parametrize("quem", ["titular", "banco"])
+def test_nao_manda_mudar_quem_ja_comecou_a_jogar(quem: str) -> None:
+    # Aconteceu a 30/12/2026: o aviso das 3h25 pôs no cinco um jogador com o jogo já acabado.
+    calendario = Calendario(date(2026, 12, 28), 3, {HOJE: frozenset({1})})
+    fraco, bom = _membro(1, "UTIL"), _membro(2, "BE")
+    bom = replace(bom, jogador=replace(bom.jogador, media=Decimal(50)))
+
+    def cinco(plantel: list[JogadorDoPlantel]) -> CincoDeHoje | None:
+        papeis = Papeis({}, calendario, HOJE)
+        jogos = prever_plantel(plantel, calendario, [HOJE], HOJE, papeis)
+        return comparar_cinco(plantel, jogos, escolher_melhores(jogos, {"UTIL": 1}, 5), HOJE)
+
+    assert cinco([fraco, bom]) is not None
+    if quem == "titular":
+        fraco = replace(fraco, jogo_comecou=True)
+    else:
+        bom = replace(bom, jogo_comecou=True)
+    assert cinco([fraco, bom]) is None
+
+
+def test_ainda_muda_os_lugares_de_quem_nao_comecou() -> None:
+    calendario = Calendario(date(2026, 12, 28), 3, {HOJE: frozenset({1})})
+    lesionado = _membro(1, "UTIL")
+    lesionado = replace(
+        lesionado, jogador=replace(lesionado.jogador, estado="OUT"), jogo_comecou=True
+    )
+    fraco, bom = _membro(2, "UTIL"), _membro(3, "BE")
+    bom = replace(bom, jogador=replace(bom.jogador, media=Decimal(50)))
+    plantel = [lesionado, fraco, bom]
+    jogos = prever_plantel(plantel, calendario, [HOJE], HOJE, Papeis({}, calendario, HOJE))
+
+    cinco = comparar_cinco(plantel, jogos, escolher_melhores(jogos, {"UTIL": 2}, 5), HOJE)
+
+    # O lesionado já não pode sair do lugar, por isso não vale a pena falar dele.
+    assert cinco is not None
+    assert cinco.entram == {3}
+    assert [jogador.id for jogador in cinco.saem] == [2]
 
 
 def test_so_ha_mensagem_quando_ha_algo_a_fazer() -> None:

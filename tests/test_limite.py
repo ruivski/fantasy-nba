@@ -22,6 +22,7 @@ def _membro(lugar: str, equipa_nba: int = 1, estado: str = "ACTIVE") -> JogadorD
         lugar,
         largavel=True,
         bloqueado=False,
+        jogo_comecou=False,
     )
 
 

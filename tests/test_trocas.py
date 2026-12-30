@@ -40,7 +40,7 @@ def _jogador(numero: int, media: int, equipa_nba: int = 1, poste: bool = False) 
 
 
 def _meu(jogador: Jogador, lugar: str = "UTIL") -> JogadorDoPlantel:
-    return JogadorDoPlantel(jogador, lugar, largavel=True, bloqueado=False)
+    return JogadorDoPlantel(jogador, lugar, largavel=True, bloqueado=False, jogo_comecou=False)
 
 
 def _livre(jogador: Jogador) -> JogadorLivre:

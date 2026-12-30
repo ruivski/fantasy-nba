@@ -12,7 +12,7 @@ from fantasy_nba.calendario import Calendario
 from fantasy_nba.liga import Jogador, JogadorDoPlantel, JogadorLivre
 from fantasy_nba.melhores import JogoPossivel, escolher_melhores
 from fantasy_nba.papel import Papeis
-from fantasy_nba.previsao import prever_jogos
+from fantasy_nba.previsao import prever_jogos, prever_plantel
 
 
 @dataclass(frozen=True)
@@ -41,7 +41,9 @@ def procurar_trocas(
 ) -> list[Troca]:
     """As trocas que dão pontos, da melhor para a pior."""
     ativos = [membro for membro in situacao.plantel if membro.lugar != "IR"]
-    jogos = _prever(situacao, [membro.jogador for membro in ativos])
+    jogos = prever_plantel(
+        ativos, situacao.calendario, situacao.dias, situacao.hoje, situacao.papeis
+    )
     sem_troca = _pontos(situacao, jogos)[0]
     saidas: list[JogadorDoPlantel | None] = [
         membro for membro in ativos if membro.largavel and membro.jogador.id not in intocaveis

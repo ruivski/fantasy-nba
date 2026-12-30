@@ -61,7 +61,7 @@ from fantasy_nba.limite import (
 )
 from fantasy_nba.melhores import JogoEscolhido, JogoPossivel, escolher_melhores
 from fantasy_nba.papel import Papeis
-from fantasy_nba.previsao import prever_jogos
+from fantasy_nba.previsao import prever_plantel
 from fantasy_nba.prova import (
     dias_por_confronto,
     interpretar_confrontos_fechados,
@@ -279,8 +279,8 @@ def _fazer_plano(config: Configuracao, semana: _Semana) -> _Plano:
     plantel = minha.equipa.plantel
     papeis = _ler_papeis(config, semana)
     # Quem está no IR não pode jogar sem sair de lá primeiro.
-    jogadores = [membro.jogador for membro in plantel if membro.lugar != "IR"]
-    jogos = prever_jogos(jogadores, semana.calendario, semana.dias, semana.dia, papeis)
+    ativos = [membro for membro in plantel if membro.lugar != "IR"]
+    jogos = prever_plantel(ativos, semana.calendario, semana.dias, semana.dia, papeis)
     por_usar = max(0, semana.limite - minha.usados)
     escolhidos = escolher_melhores(jogos, semana.regras.lugares, por_usar)
     return _Plano(plantel, papeis, jogos, escolhidos, por_usar)

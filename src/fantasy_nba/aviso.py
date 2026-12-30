@@ -33,6 +33,7 @@ def comparar_cinco(
     """Compara os titulares de agora com os que o plano da semana usa hoje."""
     titulares = {membro.jogador.id: membro.jogador for membro in plantel if membro.titular}
     pontos = {jogo.jogador: jogo.pontos for jogo in jogos if jogo.dia == hoje}
+    fixos = {jogo.jogador for jogo in jogos if jogo.dia == hoje and jogo.fixo}
     de_hoje = tuple(escolhido for escolhido in escolhidos if escolhido.jogo.dia == hoje)
     no_plano = {escolhido.jogo.jogador for escolhido in de_hoje}
     entram = frozenset(no_plano - titulares.keys())
@@ -45,7 +46,7 @@ def comparar_cinco(
     saem = tuple(
         jogador
         for numero, jogador in titulares.items()
-        if numero in pontos and numero not in no_plano
+        if numero in pontos and numero not in no_plano and numero not in fixos
     )
     return CincoDeHoje(de_hoje, entram, saem, ganho)
 
