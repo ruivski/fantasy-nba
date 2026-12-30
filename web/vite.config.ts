@@ -1,16 +1,32 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 
-/** Segunda proteção: se a minha semana a sério entrasse na versão a publicar, não compilava. */
-const semDadosReais: Plugin = {
-  name: "sem-dados-reais",
-  apply: "build",
-  load(id) {
-    if (id.includes("minha-semana")) {
-      throw new Error("a página a publicar não pode levar o minha-semana.json");
-    }
-  },
-};
+/**
+ * A versão pública nunca pode levar o minha-semana.json e a privada nunca pode sair sem ele.
+ * Se não for assim, não compila.
+ */
+function confirmarDados(privada: boolean): Plugin {
+  return {
+    name: "confirmar-dados",
+    apply: "build",
+    generateBundle() {
+      const temDadosReais = [...this.getModuleIds()].some((id) => id.includes("minha-semana"));
+      if (temDadosReais && !privada) {
+        this.error("a página pública não pode levar o minha-semana.json");
+      }
+      if (!temDadosReais && privada) {
+        this.error("falta o web/src/minha-semana.json: corre primeiro o fantasy exportar");
+      }
+    },
+  };
+}
 
-// No GitHub Pages, a página fica em /fantasy-nba/ e não na raiz do site.
-export default defineConfig({ base: "/fantasy-nba/", plugins: [react(), semDadosReais] });
+export default defineConfig(({ mode }) => {
+  const privada = mode === "privada";
+  return {
+    // No GitHub Pages, a página fica em /fantasy-nba/. No site privado, fica na raiz.
+    base: privada ? "/" : "/fantasy-nba/",
+    build: { outDir: privada ? "dist-privada" : "dist" },
+    plugins: [react(), confirmarDados(privada)],
+  };
+});

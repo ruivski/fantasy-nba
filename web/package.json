@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:privada": "tsc --noEmit && vite build --mode privada",
     "preview": "vite preview"
   },
   "dependencies": {
