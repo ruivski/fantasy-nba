@@ -2,7 +2,7 @@
 
 [English](README.md) | Português
 
-Um assistente diário para a minha liga privada de fantasy NBA na ESPN, com cinco amigos. Lê a minha equipa todos os dias e só me manda mensagem no Discord quando há algo que vale a pena fazer.
+Um assistente diário para a minha liga privada de fantasy NBA na ESPN, com cinco amigos. Lê a minha equipa todos os dias e diz-me no Discord o que vale a pena fazer e como correu a noite anterior aos meus jogadores.
 
 No fantasy, cada um gere uma equipa de jogadores reais da NBA e ganha pontos com o que eles fazem nos jogos. A nossa liga tem um limite de jogos que contam por semana, por isso o difícil é escolher quais usar.
 
@@ -15,6 +15,7 @@ No fantasy, cada um gere uma equipa de jogadores reais da NBA e ganha pontos com
 - **Cinco:** avisa quando alguém do meu banco devia ser titular hoje.
 - **Contratações:** procura o melhor jogador livre para contratar e quem largar por ele.
 - **Limite de jogos:** conta os jogos das seis equipas e escreve um aviso para o grupo quando uma está prestes a passar o limite. Antes, o gestor da liga contava-os à mão.
+- **Olheiro:** umas linhas sobre quem teve uma grande noite e quem está em má fase, e se perdeu minutos. Só sugere uma troca quando as contas da semana já a justificam.
 
 Só lê da ESPN. As mudanças na equipa sou sempre eu que as faço.
 
@@ -58,6 +59,8 @@ Uma tarefa agendada no GitHub Actions corre-o uma vez por dia durante a época. 
 
 **O aviso do limite funciona?** Repetido nessas nove semanas, apanhou as 8 vezes em que uma equipa passou o limite e deu 4 avisos a mais. A repetição usou o cinco final de cada dia, por isso no uso real pode falhar mais.
 
+**Uma má fase é razão para largar alguém?** Não o consegui mostrar. Vi 163 casos de jogadores em má fase. Nos cinco jogos seguintes, quem tinha perdido minutos rendeu menos 3% do que quem os manteve, face à média de cada um. Pode ser acaso (intervalo de 95%: de menos 10% a mais 4%), por isso o olheiro descreve a má fase mas não a usa como conselho.
+
 ## Limites
 
 - Ainda não sei se seguir os conselhos ganha mais jogos. A tarefa diária foi configurada a 28 de dezembro de 2026 e guarda cada sugestão antes dos jogos, para eu as avaliar mais tarde.
@@ -83,10 +86,11 @@ Para o usar com uma liga, copia o `.env.example` para `.env` e preenche-o. Os co
 | `uv run fantasy limite` | Os jogos usados por cada equipa |
 | `uv run fantasy plano` | Os meus melhores jogos até ao fim da semana |
 | `uv run fantasy troca` | A melhor contratação de hoje |
+| `uv run fantasy olheiro` | Como correu a última noite aos meus jogadores |
 | `uv run fantasy aviso` | O aviso de hoje, sem o enviar |
 | `uv run fantasy prova` | Os nossos pontos comparados com os da ESPN |
 
-`troca` e `aviso` também precisam de um ficheiro `intocaveis.txt`, com um nome por linha: os jogadores que nunca quero largar.
+`troca`, `olheiro` e `aviso` também precisam de um ficheiro `intocaveis.txt`, com um nome por linha: os jogadores que nunca quero largar.
 
 ## Como a IA foi usada
 

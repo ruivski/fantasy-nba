@@ -4,6 +4,7 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
 
+from fantasy_nba.discord import TAMANHO_MAXIMO
 from fantasy_nba.liga import Jogador, JogadorDoPlantel
 from fantasy_nba.melhores import JogoEscolhido, JogoPossivel
 from fantasy_nba.papel import Papeis
@@ -12,6 +13,8 @@ from fantasy_nba.trocas import Troca
 # Palpites, a ajustar quando houver sugestões avaliadas. Abaixo disto não vale a pena incomodar.
 GANHO_PARA_AVISAR = Decimal(5)
 GANHO_NO_CINCO_PARA_AVISAR = Decimal(3)
+# False: o olheiro só aparece nos dias em que também há algo a fazer.
+OLHEIRO_TODOS_OS_DIAS = True
 
 
 @dataclass(frozen=True)
@@ -58,7 +61,9 @@ def escrever_aviso(
     cinco: CincoDeHoje | None,
     mensagem_do_limite: str | None,
     primeiro_dia: bool,
+    olheiro: Sequence[str] = (),
 ) -> str | None:
+    """Primeiro o que há a fazer. O olheiro vem no fim e é o único que se corta."""
     partes: list[str] = []
     if cinco:
         partes.append(_escrever_cinco(cinco))
@@ -69,8 +74,30 @@ def escrever_aviso(
         partes.append(f"**Limite de jogos: cola isto no grupo**\n```\n{mensagem_do_limite}\n```")
     if not partes and primeiro_dia:
         # Uma vez por semana diz que está vivo: o silêncio não pode querer dizer "avariou".
-        return "Semana nova. Está tudo a funcionar e hoje não tens nada a fazer."
-    return "\n\n".join(partes) or None
+        partes.append("Semana nova. Está tudo a funcionar e hoje não tens nada a fazer.")
+    if not partes and olheiro and OLHEIRO_TODOS_OS_DIAS:
+        partes.append("Hoje não tens nada a fazer.")
+    if not partes:
+        return None
+    return _juntar_olheiro("\n\n".join(partes), olheiro)
+
+
+def _juntar_olheiro(texto: str, linhas: Sequence[str]) -> str:
+    """A primeira linha é o título. Junta as que couberem inteiras numa mensagem do Discord."""
+    if not linhas:
+        return texto
+    separador = f"\n\n**{linhas[0]}**\n"
+    for linha in linhas[1:]:
+        # O Discord conta um emoji como dois caracteres.
+        if _tamanho(texto + separador + linha) > TAMANHO_MAXIMO:
+            break
+        texto += separador + linha
+        separador = "\n"
+    return texto
+
+
+def _tamanho(texto: str) -> int:
+    return len(texto.encode("utf-16-le")) // 2
 
 
 def _escrever_cinco(cinco: CincoDeHoje) -> str:

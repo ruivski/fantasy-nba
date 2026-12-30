@@ -2,7 +2,7 @@
 
 ## A ideia numa frase
 
-Um assistente que vê todos os dias a minha equipa na ESPN e me manda uma notificação só quando há uma jogada que vale a pena fazer.
+Um assistente que vê todos os dias a minha equipa na ESPN e me diz no Discord que jogadas vale a pena fazer e como correu a noite aos meus jogadores.
 
 ## Contexto
 
@@ -45,7 +45,7 @@ Escolher o melhor cinco de cada dia em separado não chega: pode gastar o limite
 
 Falta decidir como contar o que se perde nas semanas seguintes ao largar um jogador.
 
-Uma troca só é sugerida se o ganho esperado passar um mínimo (a definir com dados). Sem nada útil para dizer, não há notificação.
+Uma troca só é sugerida se o ganho esperado passar um mínimo (a definir com dados). Sem nada a fazer e sem jogos meus na noite anterior, não há notificação.
 
 ## Fases
 
@@ -82,9 +82,20 @@ Se isto falhar, para-se aqui e repensa-se o projeto.
 
 Ao testar com o passado, usar só o que se sabia naquele dia. Senão os resultados saem bons demais e não valem nada.
 
-### 3. Extra
+### 3. Ajudar a ganhar a semana
 
-- [ ] Página simples com o confronto da semana e o acerto das sugestões.
+Por esta ordem. Se o tempo faltar, corta-se pelo fim.
+
+- [x] Olheiro: quem teve uma grande noite e quem está em má fase.
+- [ ] Duelo da semana: probabilidade de ganhar e os pontos fracos do adversário.
+- [ ] Página com o duelo, o olheiro e o conselho do dia. A versão pública usa uma liga inventada.
+- [ ] Radar de jogadores livres e pontos que ficaram no banco.
+- [ ] Plano das contratações da semana, com o que se perde nas semanas seguintes.
+- [ ] Alerta de última hora, se um titular ficar de fora. Precisa de um agendamento mais certo do que o do GitHub.
+- [ ] Balanço das sugestões guardadas.
+
+### 4. Extra
+
 - [ ] Abrir aos outros 5 da liga (ou não, que há uma camisola em jogo).
 
 ## Tecnologia proposta

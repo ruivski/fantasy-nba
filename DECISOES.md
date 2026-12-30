@@ -191,3 +191,17 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Alternativa:** verificar no CI. Num repositório público é tarde: quando o CI corre, já se vê.
 - **Limites:** só apanha o que está na lista, tem de ser instalado em cada computador e pode ser ignorado de propósito.
 - **Verificado:** 13 casos numa cópia, incluindo um ramo sem ligação aos outros e um ficheiro já apagado.
+
+## 2026-12-30: um olheiro todos os dias, por baixo do que há a fazer
+- **Substitui** a regra "só avisa se houver algo a fazer", de 28/12.
+- **Alternativas:** só à segunda-feira, ou só em casos graves. Escolhi todos os dias porque tem mais graça.
+- **Risco:** com uma mensagem diária é mais fácil começar a ignorá-las. Por isso as ações vêm primeiro e o olheiro tem 4 linhas no máximo. `OLHEIRO_TODOS_OS_DIAS = False` volta ao modo antigo.
+- **Sem IA:** as frases são escritas por nós e os números vêm dos dados.
+
+## 2026-12-30: uma má fase não chega para aconselhar uma troca
+- **Regra combinada antes de medir:** "considera trocar" só entrava se quem perdeu minutos rendesse depois menos do que quem os manteve.
+- **Má fase:** última noite 30% ou mais abaixo do normal e últimos 5 jogos 15% ou mais. O normal é a média dos jogos anteriores a esses 5. Perder minutos é jogar menos 15% ou mais.
+- **Medido** nos dias 1 a 69, com jogadores de 20 pontos ou mais: 163 casos. Nos 5 jogos seguintes, quem perdeu minutos (33 casos) ficou 10% abaixo do normal e quem os manteve (130) ficou 7% abaixo. A diferença é de 3 pontos percentuais, com intervalo de 95% entre -10 e +4. Pode ser acaso, por isso não entra.
+- **Outra conta:** só com um caso por má fase, a diferença sobe para 8 pontos (entre 0 e 15). Não troquei de critério depois de ver o resultado. Voltar a medir em fevereiro.
+- **"É azar, espera" também não entra:** quem manteve os minutos continuou abaixo do normal.
+- **O que ficou:** o olheiro descreve. Só fala em trocar quando a conta da semana já encontrou um livre que dá 5 pontos ou mais no lugar desse jogador.
