@@ -184,3 +184,10 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Alternativa:** comparar as horas dos jogos com o relógio. Falha se um jogo for adiado.
 - **Verificado:** numa noite, o campo estava ligado nos 50 jogadores das 6 equipas com jogo já começado e desligado nos 34 sem jogo.
 - **Por confirmar:** um dia com alguns jogos já começados e outros ainda não.
+
+## 2026-12-30: um travão antes de cada push
+- **O que aconteceu:** a lista de intocáveis esteve num ramo à parte. O ramo foi apagado antes de o repositório ser público, mas a página Activity do GitHub continuou a mostrar os commits.
+- **Como:** o `.githooks/pre-push` recusa ficheiros privados, o que pareça um segredo e pushes diretos para o `main`. Vê todos os commits novos, e não só o último.
+- **Alternativa:** verificar no CI. Num repositório público é tarde: quando o CI corre, já se vê.
+- **Limites:** só apanha o que está na lista, tem de ser instalado em cada computador e pode ser ignorado de propósito.
+- **Verificado:** 13 casos numa cópia, incluindo um ramo sem ligação aos outros e um ficheiro já apagado.

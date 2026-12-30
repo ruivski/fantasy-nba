@@ -1,0 +1,43 @@
+#!/bin/sh
+# Corre antes de cada push. Este repositório é público e o GitHub guarda o que recebe, mesmo
+# depois de o ramo ser apagado: por isso trava-se aqui, e não no CI.
+# Instalar em cada computador, e outra vez se este ficheiro mudar:
+#   cp .githooks/pre-push .git/hooks/pre-push
+# Fica em .git/hooks para valer também nos ramos que não têm este ficheiro.
+
+ficheiros='(^|/)(\.env(\..+)?|intocaveis\.txt|sugestoes\.jsonl|SOBRE-MIM\.md)$|^dados/'
+segredos='discord(app)?\.com/api/webhooks/[0-9]{10,}|\{[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\}'
+segredos="$segredos|AE[A-Za-z0-9%+/]{60,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9]{10,}"
+segredos="$segredos|BEGIN [A-Z ]*PRIVATE KEY|(leagueId=|LEAGUE_ID=['\"]?|leagues/)[0-9]{5,}"
+
+falhou=0
+recusar() {
+    echo "PUSH TRAVADO: $1" >&2
+    falhou=1
+}
+
+while read -r _ local remoto _; do
+    case "$local" in
+    *[!0]*) ;;
+    *) continue ;; # apagar um ramo não envia nada
+    esac
+    if [ "$remoto" = refs/heads/main ]; then
+        recusar "o main só muda por pull request"
+    fi
+    # Todos os commits novos, e não só o último: um ficheiro apagado depois continua no histórico.
+    novos=$(git rev-list "$local" --not --remotes="$1") || exit 1
+    for commit in $novos; do
+        curto=$(git rev-parse --short "$commit")
+        nomes=$(git -c core.quotePath=false diff-tree --root -m --no-commit-id --name-only -r "$commit") || exit 1
+        privados=$(echo "$nomes" | grep -E "$ficheiros" | grep -vE '(^|/)\.env\.example$' | sort -u)
+        if [ -n "$privados" ]; then
+            recusar "o commit $curto tem ficheiros privados: $(echo "$privados" | tr '\n' ' ')"
+        fi
+        # Nunca mostra o que encontrou: só diz em que commit está.
+        if git show -m --text --format=%B "$commit" | grep -aE -e "$segredos" >/dev/null; then
+            recusar "o commit $curto parece ter um segredo ou o número da liga"
+        fi
+    done
+done
+
+exit $falhou
