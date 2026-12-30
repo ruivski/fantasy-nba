@@ -5,7 +5,7 @@
 #   cp .githooks/pre-push .git/hooks/pre-push
 # Fica em .git/hooks para valer também nos ramos que não têm este ficheiro.
 
-ficheiros='(^|/)(\.env(\..+)?|intocaveis\.txt|sugestoes\.jsonl|SOBRE-MIM\.md)$|^dados/'
+ficheiros='(^|/)(\.env(\..+)?|intocaveis\.txt|sugestoes\.jsonl|minha-semana\.json|SOBRE-MIM\.md)$|^dados/'
 segredos='discord(app)?\.com/api/webhooks/[0-9]{10,}|\{[0-9A-Fa-f]{8}(-[0-9A-Fa-f]{4}){3}-[0-9A-Fa-f]{12}\}'
 segredos="$segredos|AE[A-Za-z0-9%+/]{60,}|gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9]{10,}"
 segredos="$segredos|BEGIN [A-Z ]*PRIVATE KEY|(leagueId=|LEAGUE_ID=['\"]?|leagues/)[0-9]{5,}"

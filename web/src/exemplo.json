@@ -1,0 +1,86 @@
+{
+  "exemplo": true,
+  "hoje": "2027-01-14",
+  "lido_as": "14:07",
+  "duelo": {
+    "adversario": "Equipa B",
+    "meu_total": 1176,
+    "total_dele": 1144,
+    "erro_medio": 65,
+    "em_aberto": true
+  },
+  "dias": [
+    { "data": "2027-01-11", "meus_pontos": 245, "pontos_dele": 268 },
+    { "data": "2027-01-12", "meus_pontos": 198, "pontos_dele": 221 },
+    { "data": "2027-01-13", "meus_pontos": 247, "pontos_dele": 223 },
+    {
+      "data": "2027-01-14",
+      "meus_jogos": [
+        { "nome": "Moreira", "pontos": 31 },
+        { "nome": "Rocha", "pontos": 27 },
+        { "nome": "Nunes", "pontos": 24 }
+      ],
+      "jogos_dele": 5
+    },
+    {
+      "data": "2027-01-15",
+      "meus_jogos": [
+        { "nome": "Silva", "pontos": 38 },
+        { "nome": "Moreira", "pontos": 33 },
+        { "nome": "Pires", "pontos": 29 },
+        { "nome": "Rocha", "pontos": 26 },
+        { "nome": "Tavares", "pontos": 22 },
+        { "nome": "Costa", "pontos": 20 }
+      ],
+      "jogos_dele": 3
+    },
+    {
+      "data": "2027-01-16",
+      "meus_jogos": [
+        { "nome": "Silva", "pontos": 34 },
+        { "nome": "Pires", "pontos": 30 },
+        { "nome": "Nunes", "pontos": 25 },
+        { "nome": "Tavares", "pontos": 21 }
+      ],
+      "jogos_dele": 4
+    },
+    {
+      "data": "2027-01-17",
+      "meus_jogos": [
+        { "nome": "Silva", "pontos": 36 },
+        { "nome": "Pires", "pontos": 29 },
+        { "nome": "Nunes", "pontos": 24 },
+        { "nome": "Tavares", "pontos": 20 },
+        { "nome": "Faria", "pontos": 17 }
+      ],
+      "jogos_dele": 4
+    }
+  ],
+  "acoes": [
+    {
+      "titulo": "Troca: entra Lima, sai Costa",
+      "detalhes": [
+        "+13 pontos esperados até ao fim da semana",
+        "Atenção: tem jogado sem Barros, volta prevista 20/01"
+      ]
+    }
+  ],
+  "olheiro": {
+    "data": "2027-01-13",
+    "linhas": [
+      "🏆 Silva: 52 pontos, o melhor jogo da época dele. Emoldura isto.",
+      "📉 Costa: 11 pontos e média de 16 nos últimos 5 jogos (antes, 24). Joga menos 9 minutos por jogo. Considera trocar por Lima: +13 até ao fim da semana."
+    ]
+  },
+  "limite": {
+    "maximo": 34,
+    "equipas": [
+      { "nome": "Equipa C", "minha": false, "usados": 21 },
+      { "nome": "Equipa B", "minha": false, "usados": 17 },
+      { "nome": "A tua equipa", "minha": true, "usados": 16 },
+      { "nome": "Equipa D", "minha": false, "usados": 16 },
+      { "nome": "Equipa E", "minha": false, "usados": 15 },
+      { "nome": "Equipa F", "minha": false, "usados": 13 }
+    ]
+  }
+}

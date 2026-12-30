@@ -6,6 +6,9 @@
 # Respostas reais da ESPN (têm nomes de pessoas e de equipas)
 /dados/
 
+# A minha semana a sério, para a página no computador
+minha-semana.json
+
 # Notas pessoais e estratégia
 /intocaveis.txt
 /SOBRE-MIM.md
@@ -22,3 +25,6 @@ __pycache__/
 dist/
 build/
 *.egg-info/
+
+# Página
+node_modules/

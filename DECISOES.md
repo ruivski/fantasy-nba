@@ -215,3 +215,17 @@ Lemos seis projetos. O mais próximo é o [dsaw04/espn-fantasy-bot](https://gith
 - **Lesões na medição:** a ESPN não guarda o estado de cada dia. Contou como fora quem tinha faltado aos 2 últimos jogos da equipa.
 - **Limites:** 27 confrontos são poucos. Em 2 deles, a correção manual do limite mudou o vencedor. Depois de os jogos do dia começarem, o duelo ainda os trata como previsão, e avisa.
 - **Quando aparece:** no aviso, só se já houver mensagem. Não cria mensagens novas.
+
+## 2026-12-30: a página mostra a semana como um campo, dia a dia
+- **Alternativa:** um painel com cartões (duelo, conselho, olheiro, limite). Vê-se tudo sem clicar, mas parece-se com muitos outros.
+- **Motivo:** o problema da liga é escolher que jogos usar em cada dia. A página tem a forma dessa decisão: a minha metade, a linha com os dias e a metade do adversário.
+- **Telemóvel primeiro:** os dias são linhas. No computador passam a colunas.
+- **As minhas bolas são cheias e as do adversário são anéis:** assim não depende só da cor.
+
+## 2026-12-30: a página só mostra, as contas ficam no Python
+- **Como:** a página lê um ficheiro JSON com o formato de `web/src/semana.ts`. Se o exemplo não tiver esse formato, não compila.
+- **Alternativa:** calcular também em TypeScript. Ficavam duas versões das mesmas contas, que podiam deixar de concordar.
+- **Exemplo escrito à mão:** a alternativa era inventar uma liga inteira e passá-la pelo programa. Dava um resultado real, mas muito trabalho antes de haver alguma coisa para ver.
+- **Só dados inventados em público:** a minha semana ficará em `minha-semana.json`, que o Git ignora e o travão de push recusa.
+- **Bibliotecas:** React, TypeScript e Vite. Sem biblioteca de gráficos nem letras de outros sites: a página não faz pedidos a terceiros.
+- **Link privado com a minha liga:** adiado. Precisava de outro serviço, com login e com os dados da liga lá dentro.

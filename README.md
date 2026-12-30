@@ -10,6 +10,8 @@ In fantasy basketball, each of us manages a team of real NBA players and scores 
 
 *Text written by the program, with invented players and teams. The program speaks Portuguese because its users do.*
 
+**[See an example week](https://ruivski.github.io/fantasy-nba/)** (in Portuguese, with an invented league).
+
 ## What it does
 
 - **Lineup:** tells me when someone on my bench should be starting today.
@@ -96,6 +98,8 @@ To use it with a league, copy `.env.example` to `.env` and fill it in. The ESPN 
 
 `troca`, `olheiro` and `aviso` also need a file called `intocaveis.txt`, with one name per line: the players I never want to drop.
 
+The example page is in `web/` and needs [Node.js](https://nodejs.org/) 24: `npm ci`, then `npm run dev`. It only shows a data file; all the calculations stay in Python.
+
 ## How AI was used
 
 Claude Code wrote almost all of the code, and most commits list it as co-author. The first version was built in one day, 28 December 2026, which is why the history is so compressed.
@@ -104,4 +108,4 @@ My part was choosing the problem, making the decisions and testing the result on
 
 ## Built with
 
-Python 3.14, with `requests` and `python-dotenv` as the only runtime dependencies. Checked with pytest, mypy in strict mode and ruff on every pull request.
+Python 3.14, with `requests` and `python-dotenv` as the only runtime dependencies. The page uses React, TypeScript and Vite. Checked with pytest, mypy in strict mode and ruff on every pull request.
