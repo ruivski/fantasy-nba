@@ -1,59 +1,217 @@
 {
   "exemplo": true,
   "hoje": "2027-01-14",
-  "lido_as": "14:07",
+  "lido_em": "2027-01-14T14:07",
   "duelo": {
-    "adversario": "Equipa B",
-    "meu_total": 1176,
-    "total_dele": 1144,
+    "eu": {
+      "nome": "A tua equipa",
+      "total": 1176
+    },
+    "adversario": {
+      "nome": "Equipa B",
+      "total": 1144
+    },
     "erro_medio": 65,
     "em_aberto": true
   },
   "dias": [
-    { "data": "2027-01-11", "meus_pontos": 245, "pontos_dele": 268 },
-    { "data": "2027-01-12", "meus_pontos": 198, "pontos_dele": 221 },
-    { "data": "2027-01-13", "meus_pontos": 247, "pontos_dele": 223 },
+    {
+      "data": "2027-01-11",
+      "meus_pontos": 245,
+      "pontos_dele": 268,
+      "jogos": null
+    },
+    {
+      "data": "2027-01-12",
+      "meus_pontos": 198,
+      "pontos_dele": 221,
+      "jogos": null
+    },
+    {
+      "data": "2027-01-13",
+      "meus_pontos": 247,
+      "pontos_dele": 223,
+      "jogos": null
+    },
     {
       "data": "2027-01-14",
-      "meus_jogos": [
-        { "nome": "Moreira", "pontos": 31 },
-        { "nome": "Rocha", "pontos": 27 },
-        { "nome": "Nunes", "pontos": 24 }
-      ],
-      "jogos_dele": 5
+      "meus_pontos": 82,
+      "pontos_dele": 136,
+      "jogos": {
+        "meus": [
+          {
+            "nome": "Moreira",
+            "pontos": 31
+          },
+          {
+            "nome": "Rocha",
+            "pontos": 27
+          },
+          {
+            "nome": "Nunes",
+            "pontos": 24
+          }
+        ],
+        "dele": [
+          {
+            "nome": "Matos",
+            "pontos": 36
+          },
+          {
+            "nome": "Leal",
+            "pontos": 31
+          },
+          {
+            "nome": "Vaz",
+            "pontos": 27
+          },
+          {
+            "nome": "Reis",
+            "pontos": 23
+          },
+          {
+            "nome": "Pinto",
+            "pontos": 19
+          }
+        ]
+      }
     },
     {
       "data": "2027-01-15",
-      "meus_jogos": [
-        { "nome": "Silva", "pontos": 38 },
-        { "nome": "Moreira", "pontos": 33 },
-        { "nome": "Pires", "pontos": 29 },
-        { "nome": "Rocha", "pontos": 26 },
-        { "nome": "Tavares", "pontos": 22 },
-        { "nome": "Costa", "pontos": 20 }
-      ],
-      "jogos_dele": 3
+      "meus_pontos": 168,
+      "pontos_dele": 86,
+      "jogos": {
+        "meus": [
+          {
+            "nome": "Silva",
+            "pontos": 38
+          },
+          {
+            "nome": "Moreira",
+            "pontos": 33
+          },
+          {
+            "nome": "Pires",
+            "pontos": 29
+          },
+          {
+            "nome": "Rocha",
+            "pontos": 26
+          },
+          {
+            "nome": "Tavares",
+            "pontos": 22
+          },
+          {
+            "nome": "Costa",
+            "pontos": 20
+          }
+        ],
+        "dele": [
+          {
+            "nome": "Matos",
+            "pontos": 35
+          },
+          {
+            "nome": "Leal",
+            "pontos": 28
+          },
+          {
+            "nome": "Reis",
+            "pontos": 23
+          }
+        ]
+      }
     },
     {
       "data": "2027-01-16",
-      "meus_jogos": [
-        { "nome": "Silva", "pontos": 34 },
-        { "nome": "Pires", "pontos": 30 },
-        { "nome": "Nunes", "pontos": 25 },
-        { "nome": "Tavares", "pontos": 21 }
-      ],
-      "jogos_dele": 4
+      "meus_pontos": 110,
+      "pontos_dele": 104,
+      "jogos": {
+        "meus": [
+          {
+            "nome": "Silva",
+            "pontos": 34
+          },
+          {
+            "nome": "Pires",
+            "pontos": 30
+          },
+          {
+            "nome": "Nunes",
+            "pontos": 25
+          },
+          {
+            "nome": "Tavares",
+            "pontos": 21
+          }
+        ],
+        "dele": [
+          {
+            "nome": "Matos",
+            "pontos": 34
+          },
+          {
+            "nome": "Vaz",
+            "pontos": 29
+          },
+          {
+            "nome": "Reis",
+            "pontos": 23
+          },
+          {
+            "nome": "Pinto",
+            "pontos": 18
+          }
+        ]
+      }
     },
     {
       "data": "2027-01-17",
-      "meus_jogos": [
-        { "nome": "Silva", "pontos": 36 },
-        { "nome": "Pires", "pontos": 29 },
-        { "nome": "Nunes", "pontos": 24 },
-        { "nome": "Tavares", "pontos": 20 },
-        { "nome": "Faria", "pontos": 17 }
-      ],
-      "jogos_dele": 4
+      "meus_pontos": 126,
+      "pontos_dele": 106,
+      "jogos": {
+        "meus": [
+          {
+            "nome": "Silva",
+            "pontos": 36
+          },
+          {
+            "nome": "Pires",
+            "pontos": 29
+          },
+          {
+            "nome": "Nunes",
+            "pontos": 24
+          },
+          {
+            "nome": "Tavares",
+            "pontos": 20
+          },
+          {
+            "nome": "Faria",
+            "pontos": 17
+          }
+        ],
+        "dele": [
+          {
+            "nome": "Leal",
+            "pontos": 33
+          },
+          {
+            "nome": "Vaz",
+            "pontos": 30
+          },
+          {
+            "nome": "Reis",
+            "pontos": 24
+          },
+          {
+            "nome": "Pinto",
+            "pontos": 19
+          }
+        ]
+      }
     }
   ],
   "acoes": [
@@ -62,7 +220,8 @@
       "detalhes": [
         "+13 pontos esperados até ao fim da semana",
         "Atenção: tem jogado sem Barros, volta prevista 20/01"
-      ]
+      ],
+      "copiar": null
     }
   ],
   "olheiro": {
@@ -75,12 +234,36 @@
   "limite": {
     "maximo": 34,
     "equipas": [
-      { "nome": "Equipa C", "minha": false, "usados": 21 },
-      { "nome": "Equipa B", "minha": false, "usados": 17 },
-      { "nome": "A tua equipa", "minha": true, "usados": 16 },
-      { "nome": "Equipa D", "minha": false, "usados": 16 },
-      { "nome": "Equipa E", "minha": false, "usados": 15 },
-      { "nome": "Equipa F", "minha": false, "usados": 13 }
+      {
+        "nome": "Equipa C",
+        "minha": false,
+        "usados": 21
+      },
+      {
+        "nome": "Equipa B",
+        "minha": false,
+        "usados": 17
+      },
+      {
+        "nome": "A tua equipa",
+        "minha": true,
+        "usados": 16
+      },
+      {
+        "nome": "Equipa D",
+        "minha": false,
+        "usados": 16
+      },
+      {
+        "nome": "Equipa E",
+        "minha": false,
+        "usados": 15
+      },
+      {
+        "nome": "Equipa F",
+        "minha": false,
+        "usados": 13
+      }
     ]
   }
 }

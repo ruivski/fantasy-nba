@@ -4,37 +4,37 @@ export interface JogoPrevisto {
   pontos: number;
 }
 
-interface Dia {
+export interface Dia {
   data: string; // AAAA-MM-DD, data dos Estados Unidos
-}
-
-export interface DiaFeito extends Dia {
   meus_pontos: number;
   pontos_dele: number;
+  // null: o dia já passou e os pontos são os que contaram. Senão, são previstos.
+  jogos: { meus: JogoPrevisto[]; dele: JogoPrevisto[] } | null;
 }
 
-export interface DiaPorJogar extends Dia {
-  meus_jogos: JogoPrevisto[];
-  jogos_dele: number;
+export interface Lado {
+  nome: string;
+  total: number;
+}
+
+export interface Acao {
+  titulo: string;
+  detalhes: string[];
+  copiar: string | null; // texto pronto a colar no grupo
 }
 
 export interface Semana {
   exemplo: boolean; // dados inventados
   hoje: string;
-  lido_as: string;
+  lido_em: string; // AAAA-MM-DDTHH:MM, hora de quem correu o programa
   duelo: {
-    adversario: string;
-    meu_total: number;
-    total_dele: number;
+    eu: Lado;
+    adversario: Lado;
     erro_medio: number | null; // null: semana longa demais, nunca medida
     em_aberto: boolean;
   };
-  dias: (DiaFeito | DiaPorJogar)[];
-  acoes: { titulo: string; detalhes: string[] }[];
+  dias: Dia[];
+  acoes: Acao[];
   olheiro: { data: string; linhas: string[] } | null;
   limite: { maximo: number; equipas: { nome: string; minha: boolean; usados: number }[] };
-}
-
-export function jaFeito(dia: DiaFeito | DiaPorJogar): dia is DiaFeito {
-  return "meus_pontos" in dia;
 }

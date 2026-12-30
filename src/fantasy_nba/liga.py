@@ -1,5 +1,6 @@
 """Equipas, jogadores e confronto: interpretar as respostas da ESPN. Sem rede."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -69,6 +70,8 @@ class Lado:
     pontos_ate_ontem: Decimal
     jogos: int
     limite_atingido: bool
+    # Com o dia de hoje a meio. None: a ESPN não enviou, e só a página precisa disto.
+    pontos_por_dia: Mapping[int, Decimal] | None = None
 
 
 @dataclass(frozen=True)
@@ -247,10 +250,15 @@ def _ler_lado(dados: dict[str, object], equipas: dict[int, Equipa]) -> Lado:
     # Os campos "Live" incluem os jogos de hoje. A ESPN só os envia durante o confronto.
     ao_vivo = tem_valor(dados, "totalPointsLive") and tem_valor(dados, "cumulativeScoreLive")
     jogos, limite_atingido = ler_jogos_e_limite(dados, ao_vivo)
+    pontos_por_dia = None
+    if tem_valor(dados, "pointsByScoringPeriod"):
+        por_dia = ler_objeto(dados, "pointsByScoringPeriod")
+        pontos_por_dia = {int(dia): ler_decimal(por_dia, dia) for dia in por_dia}
     return Lado(
         equipa=equipas[numero],
         pontos=ler_decimal(dados, "totalPointsLive" if ao_vivo else "totalPoints"),
         pontos_ate_ontem=ler_decimal(dados, "totalPoints"),
         jogos=jogos,
         limite_atingido=limite_atingido,
+        pontos_por_dia=pontos_por_dia,
     )

@@ -2,6 +2,7 @@
 
 import argparse
 import io
+import json
 import os
 import sys
 from collections.abc import Mapping
@@ -12,7 +13,13 @@ from pathlib import Path
 
 from dotenv import dotenv_values
 
-from fantasy_nba.aviso import GANHO_PARA_AVISAR, comparar_cinco, escrever_aviso
+from fantasy_nba.aviso import (
+    GANHO_PARA_AVISAR,
+    CincoDeHoje,
+    comparar_cinco,
+    escrever_aviso,
+    preparar_acoes,
+)
 from fantasy_nba.calendario import (
     Calendario,
     dias_do_confronto,
@@ -42,6 +49,7 @@ from fantasy_nba.espn import (
     ler_livres,
     ler_planteis_do_dia,
 )
+from fantasy_nba.exportar import montar_semana
 from fantasy_nba.historico import Historico, interpretar_historicos
 from fantasy_nba.intocaveis import interpretar_intocaveis, procurar_excecoes
 from fantasy_nba.liga import (
@@ -83,6 +91,7 @@ JOGADORES_POR_PEDIDO = 50
 OUTRAS_TROCAS = 3
 INTOCAVEIS = Path("intocaveis.txt")
 SUGESTOES = Path("dados/sugestoes.jsonl")
+MINHA_SEMANA = Path("web/src/minha-semana.json")  # o Git ignora: tem nomes da liga
 
 
 def main(argumentos: list[str] | None = None) -> int:
@@ -102,6 +111,7 @@ def main(argumentos: list[str] | None = None) -> int:
             "duelo",
             "olheiro",
             "aviso",
+            "exportar",
             "prova",
         ],
         help="config: valida o .env; regras: compara as regras da liga com as esperadas; "
@@ -113,6 +123,7 @@ def main(argumentos: list[str] | None = None) -> int:
         "duelo: quem deve ganhar a semana; "
         "olheiro: como correu a última noite aos meus jogadores; "
         "aviso: o que há a fazer hoje; com --enviar, manda para o Discord; "
+        "exportar: escreve a minha semana para a página, só neste computador; "
         "prova: compara os nossos pontos com os da ESPN nos confrontos fechados",
     )
     analisador.add_argument("--enviar", action="store_true", help="envia o aviso para o Discord")
@@ -145,6 +156,8 @@ def main(argumentos: list[str] | None = None) -> int:
             return _mostrar_olheiro(config)
         if comando == "aviso":
             return _mostrar_aviso(config)
+        if comando == "exportar":
+            return _exportar(config)
         if comando == "prova":
             return _mostrar_prova(config)
     except ErroConfiguracao as erro:
@@ -357,19 +370,23 @@ def _mostrar_troca(config: Configuracao) -> int:
     return 0
 
 
-def _ver_duelo(semana: _Semana, plano: _Plano) -> str | None:
-    if semana.duelo is None:
-        return None
-    meu, adversario = semana.duelo.meu, semana.duelo.adversario
-    dele = _planear(semana, adversario.equipa.id, plano.papeis)
+def _calcular_duelo(semana: _Semana, confronto: Confronto, plano: _Plano, dele: _Plano) -> Duelo:
+    meu, adversario = confronto.meu, confronto.adversario
     dias = tuple(dia for dia in semana.dias if dia >= semana.dia)
-    duelo = Duelo(
+    return Duelo(
         meu=prever_lado(meu.pontos_ate_ontem, plano.escolhidos),
         adversario=prever_lado(adversario.pontos_ate_ontem, dele.escolhidos),
         dias=dias,
         fora=titulares_fora(dele.plantel, semana.calendario, dias),
         ja_ha_pontos_hoje=any(lado.pontos != lado.pontos_ate_ontem for lado in (meu, adversario)),
     )
+
+
+def _ver_duelo(semana: _Semana, plano: _Plano) -> str | None:
+    if semana.duelo is None:
+        return None
+    dele = _planear(semana, semana.duelo.adversario.equipa.id, plano.papeis)
+    duelo = _calcular_duelo(semana, semana.duelo, plano, dele)
     return escrever_duelo(duelo, semana.calendario.data)
 
 
@@ -399,6 +416,16 @@ def _mostrar_olheiro(config: Configuracao) -> int:
     return 0
 
 
+def _ver_cinco(semana: _Semana, plano: _Plano) -> CincoDeHoje | None:
+    return comparar_cinco(plano.plantel, plano.jogos, plano.escolhidos, semana.dia)
+
+
+def _ver_limite(semana: _Semana) -> str | None:
+    return escrever_mensagem_do_limite(
+        semana.contagens, semana.confronto, semana.limite, semana.momento
+    )
+
+
 def _preparar_aviso(config: Configuracao) -> str | None:
     semana = _ler_semana(config)
     plano = _fazer_plano(config, semana)
@@ -407,10 +434,8 @@ def _preparar_aviso(config: Configuracao) -> str | None:
         melhor=trocas[0] if trocas else None,
         excecoes=excecoes,
         papeis=plano.papeis,
-        cinco=comparar_cinco(plano.plantel, plano.jogos, plano.escolhidos, semana.dia),
-        mensagem_do_limite=escrever_mensagem_do_limite(
-            semana.contagens, semana.confronto, semana.limite, semana.momento
-        ),
+        cinco=_ver_cinco(semana, plano),
+        mensagem_do_limite=_ver_limite(semana),
         primeiro_dia=semana.dia == semana.dias[0],
         olheiro=_ver_olheiro(semana, plano, trocas),
         duelo=_ver_duelo(semana, plano),
@@ -419,6 +444,42 @@ def _preparar_aviso(config: Configuracao) -> str | None:
 
 def _mostrar_aviso(config: Configuracao) -> int:
     print(_preparar_aviso(config) or "Hoje não há nada a fazer. Não era enviada nenhuma mensagem.")
+    return 0
+
+
+def _exportar(config: Configuracao) -> int:
+    if not MINHA_SEMANA.parent.is_dir():
+        raise ErroConfiguracao(f"falta a pasta {MINHA_SEMANA.parent.as_posix()}")
+    semana = _ler_semana(config)
+    if semana.duelo is None:
+        print("Esta semana não tens adversário: a página ainda não mostra semanas assim.")
+        return 0
+    plano = _fazer_plano(config, semana)
+    trocas, excecoes = _procurar_trocas(config, semana, plano)
+    dele = _planear(semana, semana.duelo.adversario.equipa.id, plano.papeis)
+    dados = montar_semana(
+        confronto=semana.duelo,
+        duelo=_calcular_duelo(semana, semana.duelo, plano, dele),
+        meus=plano.escolhidos,
+        dele=dele.escolhidos,
+        dias=semana.dias,
+        hoje=semana.dia,
+        calendario=semana.calendario,
+        acoes=preparar_acoes(
+            trocas[0] if trocas else None,
+            excecoes,
+            plano.papeis,
+            _ver_cinco(semana, plano),
+            _ver_limite(semana),
+        ),
+        olheiro=_ver_olheiro(semana, plano, trocas)[1:],  # sem o título: a página tem o seu
+        contagens=semana.contagens,
+        limite=semana.limite,
+        momento=semana.momento,
+    )
+    texto = json.dumps(dados, ensure_ascii=False, indent=2) + "\n"
+    MINHA_SEMANA.write_text(texto, encoding="utf-8", newline="\n")
+    print(f"Escrito em {MINHA_SEMANA.as_posix()}. Para ver: npm --prefix web run dev")
     return 0
 
 
