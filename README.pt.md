@@ -92,13 +92,14 @@ Para o usar com uma liga, copia o `.env.example` para `.env` e preenche-o. Os co
 | `uv run fantasy plano` | Os meus melhores jogos até ao fim da semana |
 | `uv run fantasy troca` | A melhor contratação de hoje |
 | `uv run fantasy duelo` | Quem deve ganhar a semana e por quanto |
+| `uv run fantasy exportar` | Escreve a minha semana para a página, só neste computador |
 | `uv run fantasy olheiro` | Como correu a última noite aos meus jogadores |
 | `uv run fantasy aviso` | O aviso de hoje, sem o enviar |
 | `uv run fantasy prova` | Os nossos pontos comparados com os da ESPN |
 
 `troca`, `olheiro` e `aviso` também precisam de um ficheiro `intocaveis.txt`, com um nome por linha: os jogadores que nunca quero largar.
 
-A página de exemplo está em `web/` e precisa do [Node.js](https://nodejs.org/) 24: `npm ci` e depois `npm run dev`. Só mostra um ficheiro de dados; as contas ficam todas no Python.
+A página de exemplo está em `web/` e precisa do [Node.js](https://nodejs.org/) 24: `npm ci` e depois `npm run dev`. Depois de `fantasy exportar`, o `npm run dev` mostra a liga a sério; a página publicada usa sempre a inventada. Só mostra um ficheiro de dados; as contas ficam todas no Python.
 
 ## Como a IA foi usada
 
